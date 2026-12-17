@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Repeat guard",
+    "description": "Stops the model from looping on short filler sentences while thinking, interrupting the stream and asking it to answer again instead of wasting tokens."
+  }
+}

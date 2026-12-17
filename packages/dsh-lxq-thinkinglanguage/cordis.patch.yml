@@ -1,0 +1,10 @@
+# dsh-lxq-thinkinglanguage bundle patch.
+#
+# Registers the plugin's host entry (settings namespace + system-prompt
+# section + per-step reminder). The browser half is discovered
+# automatically by dsh-client-modules through the package's `dsh.client`
+# declaration, so no client row is needed here.
+
+- insert:
+    - id: dsh-lxq-thinkinglanguage
+      name: dsh-lxq-thinkinglanguage

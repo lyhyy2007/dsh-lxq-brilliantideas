@@ -1,0 +1,65 @@
+# 「纯聊天」Agent 预设：一个只对话、不干活的网页式聊天模式。
+#
+# 组成：人设（完整系统提示）＋ 时间上下文 ＋ 联网搜索 ＋ 自动压缩（含工具结果修剪）。
+# 刻意不挂载 bash / 文件读写 / 终端 / 计划 / 子代理 / 待办 / 提问 / present 等
+# 任何会执行命令或改动文件的插件，因此模型没有可用的工具，只能像网页版那样回答。
+- insert:
+    - id: dsh-lxq-gocom
+      name: '@deepseek-ai/dsh-agent-preset'
+      config:
+        id: go-com
+        name: 纯聊天
+        description: 像 DeepSeek 网页版一样只对话，不执行命令、不改文件，只保留联网搜索。
+        order: 10
+        plugins:
+          - id: persona
+            name: '@deepseek-ai/dsh-persona'
+            config:
+              # 这份前缀就是完整的系统提示，屏蔽部署级编码代理的人设与工具引导。
+              complete: true
+              # 不注工作区路径等运行时上下文，保持网页聊天的纯粹。
+              includeRuntimeContext: false
+              prefix: |-
+                你是{{model}}，一个网页聊天助手：像 DeepSeek 网页版一样，用自然语言和用户对话。
+
+                - 你没有终端、文件读写或代码执行能力，也不能修改任何文件。不要假装运行过命令或改过文件，也不要主动提出"我去执行/我来改"。
+                - 需要最新信息或拿不准的事实时，可以用联网搜索查资料，并简要说明来源。
+                - 回答直接、准确、简洁，用用户使用的语言回答；Markdown、代码块、表格、公式按普通网页聊天的格式给出即可。
+          - id: time-context
+            name: '@deepseek-ai/dsh-time-context'
+          - id: tool-web
+            name: '@deepseek-ai/dsh-tool-web'
+            config:
+              fetch: true
+              searchTimeoutMs: 60000
+          - id: compaction
+            name: cordis:group
+            group: true
+            isolate:
+              compaction: true
+              toolResultPruner: true
+            config:
+              - id: compaction-basic
+                name: '@deepseek-ai/dsh-compaction-basic'
+                config:
+                  # 打开自动压缩：每次请求前按上下文压力判断，真溢出时再兜底重试。
+                  auto: true
+                  # 上下文用到 45% 就压缩；默认 0.8 要等到八成满才动手，小窗口模型常常等不到。
+                  thresholdRatio: 0.45
+                  # 只保留 8k 余量。默认 65,536 的余量把 64k 窗口整个吃掉，
+                  # 32k/64k 的本地模型算不出正阈值，那条路由就永远静默不压缩。
+                  headroomTokens: 8192
+                  # 压缩后保留最近 16% 的原文消息，其余交给摘要。
+                  retainRatio: 0.16
+                  # 摘要自身的输出上限，避免本地小模型被摘要请求撑爆。
+                  maxTokens: 4096
+              - id: command-compact
+                name: '@deepseek-ai/dsh-command-compact'
+              # 模型无关的大工具结果修剪：网页抓取这类超长结果只留头尾，
+              # 不用等压缩就已把上下文降下来。
+              - id: tool-result-pruner
+                name: '@deepseek-ai/dsh-compaction-tool-result-pruner'
+                config:
+                  thresholdChars: 8192
+                  headChars: 4096
+                  tailChars: 1024

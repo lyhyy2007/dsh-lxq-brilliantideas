@@ -1,0 +1,15 @@
+# Dependencies and local build caches
+node_modules/
+.pnpm-store/
+*.tsbuildinfo
+
+# Logs and local environment
+*.log
+.env
+.env.*
+
+# Editor and operating-system files
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/

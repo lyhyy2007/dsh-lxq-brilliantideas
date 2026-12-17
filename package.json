@@ -1,0 +1,52 @@
+{
+  "name": "dsh-lxq-brilliantideas",
+  "version": "1.0.0",
+  "description": "奇思妙想插件合集：把带图提问（dsh-lxq-askimage）、纯聊天（dsh-lxq-gocom）、废话打断（dsh-lxq-repeatguard）、思考语言（dsh-lxq-thinkinglanguage）四个插件合成一个组合包，并支持在插件页面分别自由开关。",
+  "type": "module",
+  "exports": {
+    "./package.json": "./package.json",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "packages",
+    "README.md",
+    "LICENSE"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  },
+  "engines": {
+    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+  },
+  "license": "MIT",
+  "author": "lxq",
+  "homepage": "https://github.com/lyhyy2007/dsh-lxq-brilliantideas#readme",
+  "repository": {
+    "type": "git",
+    "url": "git+https://github.com/lyhyy2007/dsh-lxq-brilliantideas.git"
+  },
+  "bugs": {
+    "url": "https://github.com/lyhyy2007/dsh-lxq-brilliantideas/issues"
+  },
+  "keywords": [
+    "deepseek",
+    "harness",
+    "dsh",
+    "dsh-plugin",
+    "dsh-bundle"
+  ],
+  "dependencies": {
+    "dsh-lxq-askimage": "file:./packages/dsh-lxq-askimage",
+    "dsh-lxq-gocom": "file:./packages/dsh-lxq-gocom",
+    "dsh-lxq-repeatguard": "file:./packages/dsh-lxq-repeatguard",
+    "dsh-lxq-thinkinglanguage": "file:./packages/dsh-lxq-thinkinglanguage"
+  }
+}

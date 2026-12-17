@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "Chat only",
+    "description": "Adds a web-style preset that only chats and searches the web, never runs commands or edits files."
+  }
+}

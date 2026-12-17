@@ -1,0 +1,17 @@
+{
+  "name": "dsh-lxq-askimage",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "Adds an ask_user_question_image tool whose question card renders Markdown detail, so an image the user must see (captcha, screenshot) appears inside the question itself.",
+  "exports": {
+    ".": "./index.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": ["index.js", "cordis.patch.yml", "locale/*.json", "docs", "icon.svg"],
+  "dsh": {
+    "bundle": { "patch": "./cordis.patch.yml" }
+  }
+}

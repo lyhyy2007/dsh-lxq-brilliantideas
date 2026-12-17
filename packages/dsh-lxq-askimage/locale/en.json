@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "Ask with image",
+    "description": "Adds an ask_user_question_image tool whose question card renders Markdown detail, so a captcha or screenshot is visible inside the question the user must answer.",
+    "detail": "docs/DETAIL.md"
+  }
+}

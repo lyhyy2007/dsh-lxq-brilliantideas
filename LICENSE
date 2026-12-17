@@ -1,6 +1,10 @@
 MIT License
 
-Copyright (c) 2026 玄啟
+Copyright (c) 2026 lxq
+
+Combined bundle and integration code are MIT-licensed. The bundled
+packages/dsh-lxq-thinkinglanguage retains its upstream Apache-2.0 license
+(see its own LICENSE); other bundled packages keep their own license files.
 
 Permission is hereby granted, free of charge, to any person obtaining a copy
 of this software and associated documentation files (the "Software"), to deal
@@ -19,3 +23,7 @@ AUTHORS OR COPYRIGHT HOLDERS BE LIABLE FOR ANY CLAIM, DAMAGES OR OTHER
 LIABILITY, WHETHER IN AN ACTION OF CONTRACT, TORT OR OTHERWISE, ARISING FROM,
 OUT OF OR IN CONNECTION WITH THE SOFTWARE OR THE USE OR OTHER DEALINGS IN THE
 SOFTWARE.
+
+The bundled sub-packages (packages/dsh-lxq-askimage,
+packages/dsh-lxq-gocom, packages/dsh-lxq-repeatguard and
+packages/dsh-lxq-thinkinglanguage) retain their own licenses and notices.

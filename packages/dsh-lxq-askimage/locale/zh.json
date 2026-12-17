@@ -1,0 +1,7 @@
+{
+  "meta": {
+    "title": "带图提问",
+    "description": "新增 ask_user_question_image 工具：问题卡片渲染 Markdown 详情，验证码或截图直接显示在需要回答的问题里。",
+    "detail": "docs/DETAIL.md"
+  }
+}

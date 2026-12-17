@@ -1,0 +1,71 @@
+# dsh-lxq-thinkinglanguage · 思考语言
+
+> 本包是组合包 `dsh-lxq-brilliantideas` 的组成部分「思考语言」；也可以单独作为 bundle 安装。
+
+一个 DeepSeek Harness 插件，用于切换智能体**思考过程（推理 / 链式思考）的语言**。
+支持中文（简/繁）、英文、俄语、法语、德语、西班牙语、阿拉伯语、葡萄牙语、日语，
+也可选择「跟随系统（自动）」——让思考语言跟随系统语言。
+
+## 功能
+
+- **独立设置页** — 设置 → **思考语言** 是一个独立页面：左侧标题与说明，
+  右侧一个下拉选择框，与内置「语言」行同款外观。
+- **原生下拉框与主题** — 下拉弹层直接使用 Harness 的 `Menu` 原语，
+  选中态、键盘操作、弹层配色及浅色 / 深色主题切换都由宿主提供；
+  pill 复用内置行的 `--dsw-alias-*` token。
+- **系统提示词注入** — 选择语言后，插件会向系统提示词注入一条指令，要求模型用该语言
+  书写内部推理过程。选择「跟随系统（自动）」时，按以下顺序确定语言：
+  设置 → 通用 → 语言里**明确选过**的界面语言 → 操作系统区域 → 英文。
+  指令在每次组装提示词时求值，对**新建会话**生效；已有会话继续使用其已组装的提示词。
+- **提醒注入** — 在对话中持续提醒模型使用所选语言思考（`app:thinking-language-reminder`）。
+
+设置存储于标准用户设置文档的 `dsh-lxq-thinkinglanguage` 命名空间，重启后仍保留。
+
+> 注意：该设置只影响模型的内部思考/链式思考，**不会改变**给用户的最终回答语言。
+
+## 支持的语言
+
+`auto`（跟随系统） · `zh-CN` 简体中文 · `zh-TW` 繁體中文 · `en` English ·
+`ru` Русский · `fr` Français · `de` Deutsch · `es` Español · `ar` العربية ·
+`pt` Português · `ja` 日本語
+
+「自动」按语言标签逐级匹配：精确 id → 地区变体 → 语言代码。中文按地区判定：
+`zh`、`zh-Hans`、`zh-CN` → 简体；`zh-Hant`、`zh-TW`、`zh-HK`、`zh-MO` → 繁体。
+无法识别的语言才回退到英文（与界面语言插件的兜底一致）。
+
+## 安装
+
+推荐直接安装组合包 `dsh-lxq-brilliantideas`（本目录即其
+`packages/dsh-lxq-thinkinglanguage`），然后在插件页面按需开关本行。
+也可以把本目录作为独立 bundle 安装：使用应用内插件管理器安装本地目录，
+或让 profile 的依赖指向本目录后执行 `pnpm install`。
+
+> 本包已从上游 `dsh-thinking-language` 2.1.0 改名而来：包名、bundle 补丁中的行 id、
+> 宿主与客户端入口 id、设置命名空间均为 `dsh-lxq-thinkinglanguage`。
+> 若从旧版升级，请把旧的 `cordis.patch.yml` 覆盖项 id 改为 `dsh-lxq-thinkinglanguage`，
+> 旧命名空间里的设置值不会自动迁移，需要在设置页重新选择一次。
+
+## 使用方法
+
+1. 打开**设置**（齿轮图标）→ 左侧导航中的**思考语言**。
+2. 在该页选择语言（选择「跟随系统（自动）」即使用系统界面语言）。
+3. 开启**新会话**——其思考过程将使用所选语言书写。
+
+## 实现结构
+
+| 部分 | 文件 | 作用 |
+| --- | --- | --- |
+| 纯逻辑核心 | `lib/languages.js` | 语言目录、系统语言标签匹配、指令与提醒文案 |
+| 服务端入口 | `lib/index.js` | 注册 `dsh-lxq-thinkinglanguage` 设置命名空间、`app:thinking-language` 提示词小节（顺序 85）与 `app:thinking-language-reminder` 上下文（顺序 1000） |
+| 浏览器端 | `lib/client.js` | 向 `settings.section` 槽注册独立的「思考语言」设置页；通过客户端设置作用域读写同一命名空间 |
+| 插件元数据 | `locale/en.json`、`locale/zh.json` | 插件管理器的标题与说明（未启用插件时也会读取） |
+| 插件图标 | `dshlatking.png` | 经 `exports["./icon"]` 暴露 |
+| Bundle 补丁 | `cordis.patch.yml` | 把插件行插入组合后的配置树（行 id/name 均为 `dsh-lxq-thinkinglanguage`） |
+
+插件在缺少某个服务或依赖时**降级**而不是整体失效：没有 `systemPrompt` 时设置命名空间仍可用；
+没有设置通道时跳过设置页并记录一次警告；没有 `locale` 服务时设置页使用内置文案；
+设置文档被改坏时视为 `auto` 且不覆盖用户数据；无法识别的系统语言回退英文。
+
+## 许可
+
+Apache-2.0，见 `LICENSE`。基于 qingmomo233 的 `dsh-thinking-language` 修改。

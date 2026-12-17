@@ -1,0 +1,23 @@
+{
+  "name": "dsh-lxq-gocom",
+  "version": "1.0.0",
+  "type": "module",
+  "description": "纯聊天：只对话和联网搜索，不执行命令、不改文件的 Agent 预设",
+  "exports": {
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "cordis.patch.yml",
+    "locale/*.json",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    }
+  }
+}

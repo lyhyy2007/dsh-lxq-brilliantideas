@@ -1,0 +1,120 @@
+# dsh-lxq-brilliantideas · 奇思妙想
+
+把四个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
+
+GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
+
+| 功能 | 子包（新包名） | 原名 | 说明 |
+| --- | --- | --- | --- |
+| 带图提问 | `dsh-lxq-askimage` | `@local/ask-with-image` | 新增 `ask_user_question_image` 工具：问题卡片渲染 Markdown 详情，验证码、截图等图片直接显示在问题里。 |
+| 纯聊天 | `dsh-lxq-gocom` | `@local/dsh-go-com` | 网页式 Agent 预设「纯聊天」：只对话和联网搜索，不执行命令、不改文件。 |
+| 废话打断 | `dsh-lxq-repeatguard` | `dsh-repeat-guard` | 检测思考过程中的碎句复读（“唱歌”），命中后打断本次生成并让模型重新回答。 |
+| 思考语言 | `dsh-lxq-thinkinglanguage` | `dsh-thinking-language` | 选择模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
+
+## 结构
+
+这是一个标准的 DSH 组合包（bundle）：
+
+```text
+dsh-lxq-brilliantideas/
+├─ package.json          # 主包，声明 dsh.bundle.patch 与四个子包依赖
+├─ cordis.patch.yml      # 插入四行独立的宿主入口
+├─ locale/               # 主包在插件页的标题、描述与详情
+├─ docs/DETAIL.md        # 插件详情页
+├─ icon.svg
+└─ packages/
+   ├─ dsh-lxq-askimage/           # 带图提问（宿主工具）
+   ├─ dsh-lxq-gocom/              # 纯聊天（纯配置预设）
+   ├─ dsh-lxq-repeatguard/        # 废话打断（宿主 + 客户端设置页）
+   └─ dsh-lxq-thinkinglanguage/   # 思考语言（宿主 + 客户端设置页）
+```
+
+四个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
+主包通过 `file:` 依赖把它们囊括进来，由主包的 `cordis.patch.yml` 一次性
+插入四个独立条目：带图提问、废话打断、思考语言是可直接导入的宿主插件入口，
+纯聊天是内联的「纯聊天」Agent 预设条目（`@deepseek-ai/dsh-agent-preset`）。
+废话打断与思考语言各自带 `dsh.client` 声明与语言包，客户端设置页随对应
+宿主行一起停用或恢复；因此四个功能在插件页各有独立的开关。
+
+## 分别开关四个插件
+
+安装并启用 `dsh-lxq-brilliantideas` 后，打开 DSH 的「插件」页面。在列表里
+可以看到来自本组合包的四行：
+
+- `dsh-lxq-askimage` —— 带图提问
+- `dsh-lxq-gocom` —— 纯聊天
+- `dsh-lxq-repeatguard` —— 废话打断
+- `dsh-lxq-thinkinglanguage` —— 思考语言
+
+每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这四行中
+对应的宿主入口与（若有）它的客户端设置页，其余三个照常工作；重新打开即可
+恢复。也可以只留其中一个启用，其余三个关闭。
+
+各功能的设置位置：
+
+- **带图提问**：无需设置，启用后模型即可使用 `ask_user_question_image` 工具。
+- **纯聊天**：启用后，在新对话的预设选择器里多出「纯聊天」，选择即用。
+- **废话打断**：在「设置 → 废话打断」页面调整复读次数阈值（默认 3）。
+- **思考语言**：在「设置 → 思考语言」页面选择语言（跟随系统或十种固定语言）。
+
+## 安装
+
+### 从 GitHub 安装（推荐）
+
+在 DSH 中让 Agent 调用插件管理器，直接从 GitHub 仓库安装并启用：
+
+```text
+plugin_manager action=install_bundle target=github:lyhyy2007/dsh-lxq-brilliantideas
+```
+
+等价的完整 Git 地址是
+`git+https://github.com/lyhyy2007/dsh-lxq-brilliantideas.git`。
+安装由 pnpm 从 GitHub 拉取仓库，然后在「插件」页面确认
+`dsh-lxq-brilliantideas` 组合包及其四行入口。
+
+### 从本地目录安装（开发调试）
+
+使用 DSH 的插件管理器安装本目录（`plugin_manager` 的 `install_bundle`，
+target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
+`dependencies` 中通过 `file:` 声明四个子包，安装时会一并装入。
+
+也可以直接让 profile 的 `package.json` 依赖指向本目录后执行
+`pnpm install`。若使用 `link:` 形式的依赖（pnpm 对本地目录的默认形式），
+被链接包自身的依赖不会被 pnpm 安装，此时需要确保 profile 的
+`node_modules` 顶层已能解析四个子包；推荐使用 `file:` 形式或让插件管理器
+安装。
+
+### 作为独立插件使用某个子包
+
+四个子包也可以单独安装，只需把 target 指向 `packages/` 下对应目录。
+单独安装子包时，不要在 profile 中同时启用它和本组合包，否则同名入口会重复。
+
+## 从旧插件迁移
+
+旧的四个插件目录（`ask-with-image`、`dsh-go-com`、`dsh-repeat-guard`、
+`dsh-thinking-language`）没有被改动。迁移到本组合包时：
+
+1. 在 profile 的 `dsh.profile.bundles` 中移除旧的
+   `@local/ask-with-image`、`@local/dsh-go-com`、`dsh-thinking-language`
+   三项，加入 `dsh-lxq-brilliantideas`。
+2. 在 profile 的 `dependencies` 中移除旧的三条 `link:` 依赖，改为安装本目录。
+3. 若旧 profile 的 `cordis.patch.yml` 里有针对旧入口 id 的配置覆盖，
+   把 id 与新包名对齐：`dsh-repeat-guard` → `dsh-lxq-repeatguard`，
+   `thinking-language` → `dsh-lxq-thinkinglanguage`。例如：
+
+   ```yaml
+   - id: dsh-lxq-repeatguard
+     name: dsh-lxq-repeatguard
+     config:
+       count: 3
+   - id: dsh-lxq-thinkinglanguage
+     name: dsh-lxq-thinkinglanguage
+     config:
+       language: zh-CN
+   ```
+
+## 许可
+
+主包的组合与集成代码采用 MIT 许可（见 `LICENSE`）。各子包保留原有代码与许可：
+`dsh-lxq-repeatguard` 为 MIT（见其 `LICENSE`），`dsh-lxq-thinkinglanguage`
+沿用上游 Apache-2.0（见其 `LICENSE`），其余子包代码权利归原作者。
