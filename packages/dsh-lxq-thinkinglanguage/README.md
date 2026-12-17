@@ -40,7 +40,8 @@
 也可以把本目录作为独立 bundle 安装：使用应用内插件管理器安装本地目录，
 或让 profile 的依赖指向本目录后执行 `pnpm install`。
 
-> 本包已从上游 `dsh-thinking-language` 2.1.0 改名而来：包名、bundle 补丁中的行 id、
+> 本包基于上游 [qingmomo233/dsh-thinking-language](https://github.com/qingmomo233/dsh-thinking-language) 修改并改名：
+> 包名、bundle 补丁中的行 id、
 > 宿主与客户端入口 id、设置命名空间均为 `dsh-lxq-thinkinglanguage`。
 > 若从旧版升级，请把旧的 `cordis.patch.yml` 覆盖项 id 改为 `dsh-lxq-thinkinglanguage`，
 > 旧命名空间里的设置值不会自动迁移，需要在设置页重新选择一次。
@@ -66,6 +67,19 @@
 没有设置通道时跳过设置页并记录一次警告；没有 `locale` 服务时设置页使用内置文案；
 设置文档被改坏时视为 `auto` 且不覆盖用户数据；无法识别的系统语言回退英文。
 
-## 许可
+## 许可与来源
 
-Apache-2.0，见 `LICENSE`。基于 qingmomo233 的 `dsh-thinking-language` 修改。
+本包基于 [qingmomo233/dsh-thinking-language](https://github.com/qingmomo233/dsh-thinking-language) 修改，
+沿用上游的 **Apache License 2.0**，许可全文见本目录 `LICENSE`；版权归上游作者 qingmomo233
+及贡献者所有。本包的修改声明见 [`NOTICE`](NOTICE)，第三方声明汇总见组合包根目录的
+`THIRD_PARTY_NOTICES.md`。
+
+> **关于上游许可元数据**：上游仓库的 `LICENSE` 文件是 Apache License 2.0 全文（由
+> qingmomo233 在 2026-08-16 的提交 `f65dc10` 中加入），但上游 `package.json` 中仍写着
+> `"license": "MIT"`，两者不一致。本包以明确加入的 `LICENSE` 全文为准采用 Apache-2.0，
+> 并在此如实说明该差异；若上游后续给出正式澄清，应以上游说明为准。
+
+相对上游（核对版本 v2.0.1，提交 `27071ca`）的修改：修改了包名、插件行 id/name、
+设置命名空间与客户端入口标识，调整了版本、导出、打包文件列表与引擎兼容范围等元数据，
+重写并新增了中文文档与 `NOTICE`，并在被修改的 `lib/client.js`、`lib/index.js`、
+`lib/languages.js` 顶部添加了修改提示。功能逻辑未改动，详见 [`NOTICE`](NOTICE)。

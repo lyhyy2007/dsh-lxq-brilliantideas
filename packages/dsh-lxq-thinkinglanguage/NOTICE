@@ -1,0 +1,28 @@
+dsh-lxq-thinkinglanguage
+========================
+
+This package is a modified version of dsh-thinking-language:
+https://github.com/qingmomo233/dsh-thinking-language
+
+Upstream author: qingmomo233 and contributors.
+Upstream revision: 27071ca1d19869f74084d16dc9d2650289611983 (package.json version 2.0.1).
+
+License: Apache License, Version 2.0 (see LICENSE in this directory).
+
+The upstream repository's LICENSE file contains the full text of the Apache
+License, Version 2.0. It was added by qingmomo233 in commit
+f65dc10014933bf0874449a55ef27485cee13c79 ("Add Apache-2.0 LICENSE") on 2026-08-16.
+Note that the upstream package.json still declares "license": "MIT", which
+conflicts with that LICENSE file. This modified package follows the LICENSE
+file and is distributed under the Apache License, Version 2.0.
+
+Modifications from upstream:
+
+- Renamed the package from dsh-thinking-language to dsh-lxq-thinkinglanguage.
+- Renamed the plugin entry id/name, the settings namespace, and the client
+  style tag to dsh-lxq-thinkinglanguage.
+- Adjusted package metadata (version, exports, files, engines, and DSH
+  compatibility) and documentation.
+- Added Chinese documentation and this NOTICE.
+
+The functional logic otherwise remains that of the upstream project.

@@ -1,3 +1,4 @@
+// Modified by lxq for dsh-lxq-brilliantideas: renamed the plugin, entry id, settings namespace and style tag. See NOTICE.
 window.__ModuleLoader__.load({
 	id: "dsh-lxq-thinkinglanguage",
 	factory: (require) => {

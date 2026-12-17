@@ -1,3 +1,7 @@
+/*
+ * Modified by lxq for dsh-lxq-brilliantideas: renamed the plugin entry and package.
+ * See the NOTICE file in this package's root directory.
+ */
 /**
  * dsh-thinking-language — host entry: switch the language of the agent's
  * thinking/reasoning process.

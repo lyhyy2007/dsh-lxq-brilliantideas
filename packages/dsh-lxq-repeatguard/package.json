@@ -24,7 +24,9 @@
     "src",
     "locale",
     "cordis.patch.yml",
-    "icon.svg"
+    "icon.svg",
+    "README.md",
+    "LICENSE"
   ],
   "dsh": {
     "bundle": {

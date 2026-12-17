@@ -125,6 +125,14 @@ Let me do it.
 
 ---
 
-## 许可
+## 许可与来源
 
-MIT，见 `LICENSE`。
+本包基于 [xiaozhuyuqing/dsh-repeat-guard](https://github.com/xiaozhuyuqing/dsh-repeat-guard) 修改。
+上游项目采用 MIT 许可，版权为 `Copyright (c) 2026 yuqing`，许可全文见本目录 `LICENSE`
+（与上游 `LICENSE` 内容一致，仅统一了换行符）；本包 `package.json` 亦保留
+`"license": "MIT"` 与 `"author": "yuqing"`。
+
+相对上游（核对版本 v0.3.3，提交 `dd485c4`）的修改：为并入 `dsh-lxq-brilliantideas`
+组合包，修改了包名与版本、插件行 id/name、设置命名空间与界面显示名称，调整了 DSH
+版本兼容范围、依赖与打包元数据，新增中英文本地化文件，重新构建了 `lib/` 并重写了文档。
+完整的第三方声明见组合包根目录的 `THIRD_PARTY_NOTICES.md`。

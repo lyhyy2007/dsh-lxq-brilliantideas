@@ -1,3 +1,7 @@
+/*
+ * Modified by lxq for dsh-lxq-brilliantideas: renamed the settings namespace.
+ * See the NOTICE file in this package's root directory.
+ */
 /**
  * dsh-thinking-language — the pure core: the thinking-language catalog, the
  * system-locale → thinking-language resolution, and the model-facing texts.

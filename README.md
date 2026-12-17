@@ -8,8 +8,8 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 | --- | --- | --- | --- |
 | 带图提问 | `dsh-lxq-askimage` | `@local/ask-with-image` | 新增 `ask_user_question_image` 工具：问题卡片渲染 Markdown 详情，验证码、截图等图片直接显示在问题里。 |
 | 纯聊天 | `dsh-lxq-gocom` | `@local/dsh-go-com` | 网页式 Agent 预设「纯聊天」：只对话和联网搜索，不执行命令、不改文件。 |
-| 废话打断 | `dsh-lxq-repeatguard` | `dsh-repeat-guard` | 检测思考过程中的碎句复读（“唱歌”），命中后打断本次生成并让模型重新回答。 |
-| 思考语言 | `dsh-lxq-thinkinglanguage` | `dsh-thinking-language` | 选择模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
+| 废话打断 | `dsh-lxq-repeatguard` | [`dsh-repeat-guard`](https://github.com/xiaozhuyuqing/dsh-repeat-guard) | 检测思考过程中的碎句复读（“唱歌”），命中后打断本次生成并让模型重新回答。 |
+| 思考语言 | `dsh-lxq-thinkinglanguage` | [`dsh-thinking-language`](https://github.com/qingmomo233/dsh-thinking-language) | 选择模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
 
 ## 结构
 
@@ -117,7 +117,13 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 
 ## 许可
 
-主包的组合与集成代码采用 MIT 许可（见 `LICENSE`），第三方声明汇总在
-`THIRD_PARTY_NOTICES.md`。各子包保留原有代码与许可：
-`dsh-lxq-repeatguard` 为 MIT（见其 `LICENSE`），`dsh-lxq-thinkinglanguage`
-沿用上游 Apache-2.0（见其 `LICENSE`），其余子包代码权利归原作者。
+主包的组合与集成代码采用 MIT 许可（见 `LICENSE`），第三方来源、许可与修改声明汇总在
+`THIRD_PARTY_NOTICES.md`。
+
+- **带图提问、纯聊天**：代码权利归各自原作者。
+- **废话打断**：基于 [xiaozhuyuqing/dsh-repeat-guard](https://github.com/xiaozhuyuqing/dsh-repeat-guard)
+  修改，沿用上游 MIT 许可（Copyright (c) 2026 yuqing，见子包 `LICENSE`）。
+- **思考语言**：基于 [qingmomo233/dsh-thinking-language](https://github.com/qingmomo233/dsh-thinking-language)
+  修改。上游仓库的 `LICENSE` 文件是 Apache License 2.0 全文，本包据此沿用 Apache-2.0
+  （见子包 `LICENSE` 与 `NOTICE`）；上游 `package.json` 中仍写 `"license": "MIT"`，与许可文件不一致，
+  详见 `THIRD_PARTY_NOTICES.md`。

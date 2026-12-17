@@ -36,7 +36,9 @@
     "locale",
     "cordis.patch.yml",
     "dshlatking.png",
-    "README.md"
+    "README.md",
+    "LICENSE",
+    "NOTICE"
   ],
   "engines": {
     "dsh": "^0.3.0-rc.1"
