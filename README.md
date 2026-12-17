@@ -86,7 +86,8 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 
 ### 作为独立插件使用某个子包
 
-四个子包也可以单独安装，只需把 target 指向 `packages/` 下对应目录。
+四个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
+下对应目录；GitHub 仓库按根组合包安装，不支持直接指定仓库内的子目录。
 单独安装子包时，不要在 profile 中同时启用它和本组合包，否则同名入口会重复。
 
 ## 从旧插件迁移
@@ -97,7 +98,8 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 1. 在 profile 的 `dsh.profile.bundles` 中移除旧的
    `@local/ask-with-image`、`@local/dsh-go-com`、`dsh-thinking-language`
    三项，加入 `dsh-lxq-brilliantideas`。
-2. 在 profile 的 `dependencies` 中移除旧的三条 `link:` 依赖，改为安装本目录。
+2. 停用旧的独立插件，改用插件管理器从 GitHub 安装本组合包。
+   仍需手工整理 profile 时，在 `dependencies` 中移除旧的三条 `link:` 依赖。
 3. 若旧 profile 的 `cordis.patch.yml` 里有针对旧入口 id 的配置覆盖，
    把 id 与新包名对齐：`dsh-repeat-guard` → `dsh-lxq-repeatguard`，
    `thinking-language` → `dsh-lxq-thinkinglanguage`。例如：
@@ -115,6 +117,7 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 
 ## 许可
 
-主包的组合与集成代码采用 MIT 许可（见 `LICENSE`）。各子包保留原有代码与许可：
+主包的组合与集成代码采用 MIT 许可（见 `LICENSE`），第三方声明汇总在
+`THIRD_PARTY_NOTICES.md`。各子包保留原有代码与许可：
 `dsh-lxq-repeatguard` 为 MIT（见其 `LICENSE`），`dsh-lxq-thinkinglanguage`
 沿用上游 Apache-2.0（见其 `LICENSE`），其余子包代码权利归原作者。
