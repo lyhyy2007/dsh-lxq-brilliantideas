@@ -119,9 +119,10 @@ Let me do it.
 推荐直接安装组合包 `dsh-lxq-brilliantideas`（本目录即其 `packages/dsh-lxq-repeatguard`），
 然后在插件页面按需开关本行。也可以把本目录作为独立 bundle 安装。
 
-> **兼容性**：本包沿用 `0.3.4` 的代码与接口，适配 dsh **0.3.x**（`>=0.3.0-rc.2 <0.4.0`，
-> 依赖 cordis 4.2、React 19 与新版设置接口），超出范围会直接拒绝加载并移除条目。
-> 宿主与客户端代码已按新包名 `dsh-lxq-repeatguard` 重新构建。
+> **兼容性**：1.1.0 适配 DSH **0.4.x**（`engines.dsh: ^0.4.0-rc.1`，已在 `0.4.0-rc.1` 验证；
+> 依赖 cordis 4.3、React 19 与新版设置接口），超出范围会直接拒绝加载并移除条目。
+> LLM 消息来源声明已迁移到 `@deepseek-ai/dsh-llm/types`，客户端样式通过 `meta().stylesheets`
+> 交给宿主管理；宿主与客户端代码均按 DSH 0.4.0-rc.1 的类型重新构建。
 
 ---
 
@@ -134,5 +135,6 @@ Let me do it.
 
 相对上游（核对版本 v0.3.3，提交 `dd485c4`）的修改：为并入 `dsh-lxq-brilliantideas`
 组合包，修改了包名与版本、插件行 id/name、设置命名空间与界面显示名称，调整了 DSH
-版本兼容范围、依赖与打包元数据，新增中英文本地化文件，重新构建了 `lib/` 并重写了文档。
+版本兼容范围、依赖与打包元数据，将 LLM 类型声明迁移到 `@deepseek-ai/dsh-llm/types` 并改为
+`meta().stylesheets` 管理客户端样式，新增中英文本地化文件，重新构建了 `lib/` 并重写了文档。
 完整的第三方声明见组合包根目录的 `THIRD_PARTY_NOTICES.md`。

@@ -23,6 +23,8 @@
 
 > 注意：该设置只影响模型的内部思考/链式思考，**不会改变**给用户的最终回答语言。
 
+> **DSH 兼容性**：1.1.0 已同步上游 2.2.0 的 DSH 0.4 客户端适配，声明 `engines.dsh: ^0.4.0-rc.1` 并在 `0.4.0-rc.1` 验证；设置页样式由客户端模块的 `meta().stylesheets` 交给宿主统一安装与清理。
+
 ## 支持的语言
 
 `auto`（跟随系统） · `zh-CN` 简体中文 · `zh-TW` 繁體中文 · `en` English ·
@@ -79,7 +81,9 @@
 > `"license": "MIT"`，两者不一致。本包以明确加入的 `LICENSE` 全文为准采用 Apache-2.0，
 > 并在此如实说明该差异；若上游后续给出正式澄清，应以上游说明为准。
 
-相对上游（核对版本 v2.0.1，提交 `27071ca`）的修改：修改了包名、插件行 id/name、
+相对上游（核对最新版本 v2.2.0，提交 `7152a0c`）的修改：修改了包名、插件行 id/name、
 设置命名空间与客户端入口标识，调整了版本、导出、打包文件列表与引擎兼容范围等元数据，
 重写并新增了中文文档与 `NOTICE`，并在被修改的 `lib/client.js`、`lib/index.js`、
-`lib/languages.js` 顶部添加了修改提示。功能逻辑未改动，详见 [`NOTICE`](NOTICE)。
+`lib/languages.js` 顶部添加了修改提示。v1.1.0 已包含上游 2.2.0 的 DSH 0.4.0-rc.1 兼容更新
+（`meta().stylesheets`、`@deepseek-ai/dsh-client-ui-primitives/client` 与客户端 `inject`），
+仅保留本组合包的重命名与打包/文档修改，详见 [`NOTICE`](NOTICE)。

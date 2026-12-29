@@ -18,6 +18,9 @@
 import type { Agent } from '@deepseek-ai/dsh-agent';
 import { createUserMessage } from '@deepseek-ai/dsh-llm';
 import type { ContextFormed } from '@deepseek-ai/dsh-llm';
+// DSH 0.4 起 MessageSourceMap 等 LLM 映射表的声明合并入口是 /types；继续合并到包根
+// 会在同一编译中出现两个模块名，TypeScript 可能静默丢弃一组声明。
+import type {} from '@deepseek-ai/dsh-llm/types';
 import type { RepeatGuardConfig } from './config.js';
 import type { GuardState } from './types.js';
 
@@ -25,7 +28,7 @@ import type { GuardState } from './types.js';
 // 声明自己的 kind（merge-extensible），`form` 另由 ContextFormed 提供。
 // 用 `plugin:<名>` 而不是裸名：会话格式 v3→v4 的迁移器对历史消息生成的正是这个前缀
 // （dsh-session-format-v3-to-v4 的 producerKind），裸名会让同一生产者出现两种 kind。
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
   interface MessageSourceMap {
     /** 本插件推给模型的续跑提示。 */
     'plugin:repeat-guard': {

@@ -1,6 +1,29 @@
-// Modified by lxq for dsh-lxq-brilliantideas: renamed the plugin, entry id, settings namespace and style tag. See NOTICE.
+// Modified by lxq for dsh-lxq-brilliantideas: renamed the client module id and settings namespace.
+// Synced from upstream v2.2.0 (7152a0c) for DSH 0.4.0-rc.1. See NOTICE.
 window.__ModuleLoader__.load({
 	id: "dsh-lxq-thinkinglanguage",
+	/**
+	 * 客户端样式元数据（DSH 0.2.2-rc.2+ / 0.3.x）。
+	 *
+	 * 样式通过模块注册对象的 `meta()` 交给 shell 的 DocumentStyles 统一安装，
+	 * 模块被替换或卸载时由 shell 负责清理；factory 本身不再触碰 DOM，
+	 * 也不再依赖旧式的 `<style data-plugin-css>` 标签。样式路径仅作同一
+	 * owner 下的去重 key，值由 `text()` 同步返回。
+	 */
+	meta: () => {
+		// The dedicated "Thinking language" settings page: one row, the same shape
+		// as the built-in Language / Permission rows — the title and its
+		// explanation on the left, the selector pill on the right, one line. The
+		// shell's content column already pads its children (`.options` in
+		// ui-settings-general), so the page only adds the top rhythm.
+		//
+		// The pill and the chevron copy `dsh-client-locale`'s `LanguageRow`
+		// module verbatim (renamed classes): same radius, height, spacing,
+		// type ramp and hover colour. Every colour is a `--dsw-alias-*` token,
+		// so the pill follows the light/dark theme without owning any value.
+		const css = ".dshtl_page{max-width:760px;padding-top:20px;flex-direction:column;display:flex}.dshtl_row{align-items:center;gap:8px;display:flex}.dshtl_rowText{flex-direction:column;flex:1;gap:4px;min-width:0;padding-right:48px;display:flex}.dshtl_title{color:var(--dsw-alias-label-primary);font-size:14px;font-weight:400;line-height:22px}.dshtl_desc{color:var(--dsw-alias-label-tertiary);font-size:12px;font-weight:400;line-height:18px}.dshtl_selector{border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-module-platform);height:36px;font:inherit;color:var(--dsw-alias-label-primary);cursor:pointer;border:none;align-items:center;gap:12px;padding:0 14px;font-size:14px;line-height:22px;display:inline-flex}.dshtl_selector:focus-visible{outline:2px solid var(--dsw-alias-border-l2);outline-offset:2px}.dshtl_chevron{flex:none}@media (hover:hover){.dshtl_selector:hover{background:var(--dsw-alias-interactive-bg-hover)}}";
+		return { stylesheets: { "lib/client.css": { text: () => css } } };
+	},
 	factory: (require) => {
 		var module = { exports: {} };
 		var exports = module.exports;
@@ -58,7 +81,7 @@ window.__ModuleLoader__.load({
 		 * popup, its placement, its selected state and its light/dark colours
 		 * all come from the shell instead of being re-implemented here.
 		 */
-		const primitives = require("@deepseek-ai/dsh-client-ui-primitives");
+		const primitives = require("@deepseek-ai/dsh-client-ui-primitives/client");
 		/** Build one element, preferring the platform React and never throwing. */
 		function element(type, props, ...children) {
 			if (platformReact !== undefined && typeof platformReact.createElement === "function") return platformReact.createElement(type, props, ...children);
@@ -72,27 +95,6 @@ window.__ModuleLoader__.load({
 		 * instead of failing the page.
 		 */
 		const useState = typeof platformReact?.useState === "function" ? platformReact.useState : (initial) => [initial, () => {}];
-		//#endregion
-		//#region dsh-thinking-language/page.css.mjs
-		// The dedicated "Thinking language" settings page: one row, the same shape
-		// as the built-in Language / Permission rows — the title and its
-		// explanation on the left, the selector pill on the right, one line. The
-		// shell's content column already pads its children (`.options` in
-		// ui-settings-general), so the page only adds the top rhythm.
-		//
-		// The pill and the chevron copy `dsh-client-locale`'s `LanguageRow`
-		// module verbatim (renamed classes): same radius, height, spacing,
-		// type ramp and hover colour. Every colour is a `--dsw-alias-*` token,
-		// so the pill follows the light/dark theme without owning any value.
-		const css = ".dshtl_page{max-width:760px;padding-top:20px;flex-direction:column;display:flex}.dshtl_row{align-items:center;gap:8px;display:flex}.dshtl_rowText{flex-direction:column;flex:1;gap:4px;min-width:0;padding-right:48px;display:flex}.dshtl_title{color:var(--dsw-alias-label-primary);font-size:14px;font-weight:400;line-height:22px}.dshtl_desc{color:var(--dsw-alias-label-tertiary);font-size:12px;font-weight:400;line-height:18px}.dshtl_selector{border-radius:var(--dsw-radius-md);background:var(--dsw-alias-bg-module-platform);height:36px;font:inherit;color:var(--dsw-alias-label-primary);cursor:pointer;border:none;align-items:center;gap:12px;padding:0 14px;font-size:14px;line-height:22px;display:inline-flex}.dshtl_selector:focus-visible{outline:2px solid var(--dsw-alias-border-l2);outline-offset:2px}.dshtl_chevron{flex:none}@media (hover:hover){.dshtl_selector:hover{background:var(--dsw-alias-interactive-bg-hover)}}";
-		const tagId = "dsh-lxq-thinkinglanguage/page.css";
-		if (typeof document !== "undefined" && document.querySelector("style[data-plugin-css=" + JSON.stringify(tagId) + "]") === null) {
-			const tag = document.createElement("style");
-			tag.dataset.plugin = "dsh-lxq-thinkinglanguage";
-			tag.dataset.pluginCss = tagId;
-			tag.textContent = css;
-			document.head.appendChild(tag);
-		}
 		//#endregion
 		//#region dsh-thinking-language/languages.js
 		/**

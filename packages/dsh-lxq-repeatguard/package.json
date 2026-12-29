@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-repeatguard",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "流式输出退化拦截：检测碎片复读，掐断本次生成并提醒模型直接执行工具调用",
   "icon": "./icon.svg",
   "type": "module",
@@ -45,30 +45,30 @@
     "prepack": "npm run build"
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+    "dsh": "^0.4.0-rc.1"
   },
   "license": "MIT",
   "author": "yuqing",
   "dependencies": {
-    "@deepseek-ai/schemastery": "~3.20.0"
+    "@deepseek-ai/schemastery": "~3.21.0"
   },
   "peerDependencies": {
-    "@deepseek-ai/cordis": "~4.2.0",
-    "@deepseek-ai/dsh-agent": ">=0.3.0-rc.2 <0.4.0-0",
-    "@deepseek-ai/dsh-client-ui-renderer": ">=0.3.0-rc.2 <0.4.0-0",
-    "@deepseek-ai/dsh-client-ui-settings": ">=0.3.0-rc.2 <0.4.0-0",
-    "@deepseek-ai/dsh-llm": ">=0.3.0-rc.2 <0.4.0-0",
-    "@deepseek-ai/dsh-settings": ">=0.3.0-rc.2 <0.4.0-0",
+    "@deepseek-ai/cordis": "^4.3.0",
+    "@deepseek-ai/dsh-agent": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "^0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "^0.4.0-rc.1",
     "react": "^19.3.1",
     "react-dom": "^19.3.1"
   },
   "devDependencies": {
-    "@deepseek-ai/cordis": "4.2.0",
-    "@deepseek-ai/dsh-agent": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-renderer": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-client-ui-settings": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-llm": "0.3.0-rc.2",
-    "@deepseek-ai/dsh-settings": "0.3.0-rc.2",
+    "@deepseek-ai/cordis": "4.3.0",
+    "@deepseek-ai/dsh-agent": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-renderer": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-client-ui-settings": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-llm": "0.4.0-rc.1",
+    "@deepseek-ai/dsh-settings": "0.4.0-rc.1",
     "@types/node": "^24.19.5",
     "@types/react": "~19.3.0",
     "@types/react-dom": "~19.3.0",

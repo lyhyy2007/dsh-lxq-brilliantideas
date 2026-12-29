@@ -4,6 +4,19 @@
 
 GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
+> **DSH 兼容性**：当前 1.1.0 适配 DSH 0.4.x，已在 `0.4.0-rc.1` 实测；
+> `engines.dsh` 为 `^0.4.0-rc.1`，同时接受 `0.4.0` 正式版。仍在使用 DSH 0.3.x 时请保留旧版 1.0.0。
+
+### 1.1.0 更新（DSH 0.4）
+
+- 组合包与四个子包升至 1.1.0，统一声明 `engines.dsh: ^0.4.0-rc.1`。
+- **纯聊天**：按新版内置 Chat 预设补齐 `tool-registry-native` 白名单（只允许 `web_search`、`web_fetch`）
+  与可选目录上下文；压缩配置显式设置 `retainTail: true`，保留“最近原文消息留在摘要之后”的原有行为。
+- **废话打断**：LLM 类型声明迁移到 `@deepseek-ai/dsh-llm/types`，客户端样式改由模块的
+  `meta().stylesheets` 交给宿主管理，并按 DSH 0.4.0-rc.1 的类型重新构建。
+- **思考语言**：同步上游 2.2.0 的 DSH 0.4 客户端适配（`meta().stylesheets`、
+  `@deepseek-ai/dsh-client-ui-primitives/client` 与客户端 `inject` 声明），保留本组合包的重命名。
+
 | 功能 | 子包（新包名） | 原名 | 说明 |
 | --- | --- | --- | --- |
 | 带图提问 | `dsh-lxq-askimage` | `@local/ask-with-image` | 新增 `ask_user_question_image` 工具：问题卡片渲染 Markdown 详情，验证码、截图等图片直接显示在问题里。 |

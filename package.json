@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-brilliantideas",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "奇思妙想插件合集：把带图提问（dsh-lxq-askimage）、纯聊天（dsh-lxq-gocom）、废话打断（dsh-lxq-repeatguard）、思考语言（dsh-lxq-thinkinglanguage）四个插件合成一个组合包，并支持在插件页面分别自由开关。",
   "type": "module",
   "exports": {
@@ -25,7 +25,7 @@
     }
   },
   "engines": {
-    "dsh": ">=0.3.0-rc.2 <0.4.0-0"
+    "dsh": "^0.4.0-rc.1"
   },
   "license": "MIT",
   "author": "lxq",

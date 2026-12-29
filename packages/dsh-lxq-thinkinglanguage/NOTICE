@@ -5,7 +5,7 @@ This package is a modified version of dsh-thinking-language:
 https://github.com/qingmomo233/dsh-thinking-language
 
 Upstream author: qingmomo233 and contributors.
-Upstream revision: 27071ca1d19869f74084d16dc9d2650289611983 (package.json version 2.0.1).
+Upstream revision: 7152a0c06b32d60dda069eda6f1f86952e4c7575 (package.json version 2.2.0).
 
 License: Apache License, Version 2.0 (see LICENSE in this directory).
 
@@ -19,8 +19,12 @@ file and is distributed under the Apache License, Version 2.0.
 Modifications from upstream:
 
 - Renamed the package from dsh-thinking-language to dsh-lxq-thinkinglanguage.
-- Renamed the plugin entry id/name, the settings namespace, and the client
-  style tag to dsh-lxq-thinkinglanguage.
+- Renamed the plugin entry id/name, the client module id, and the settings
+  namespace to dsh-lxq-thinkinglanguage.
+- Incorporated upstream 2.2.0's DSH 0.4.0-rc.1 client compatibility changes:
+  stylesheet metadata through meta().stylesheets, the
+  @deepseek-ai/dsh-client-ui-primitives/client import, and the corresponding
+  dsh.client.inject declaration.
 - Adjusted package metadata (version, exports, files, engines, and DSH
   compatibility) and documentation.
 - Added Chinese documentation and this NOTICE.

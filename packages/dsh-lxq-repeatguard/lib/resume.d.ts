@@ -18,7 +18,7 @@ import type { Agent } from '@deepseek-ai/dsh-agent';
 import type { ContextFormed } from '@deepseek-ai/dsh-llm';
 import type { RepeatGuardConfig } from './config.js';
 import type { GuardState } from './types.js';
-declare module '@deepseek-ai/dsh-llm' {
+declare module '@deepseek-ai/dsh-llm/types' {
     interface MessageSourceMap {
         /** 本插件推给模型的续跑提示。 */
         'plugin:repeat-guard': {
