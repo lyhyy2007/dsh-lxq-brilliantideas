@@ -4,8 +4,16 @@
 
 GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
-> **DSH 兼容性**：当前 1.2.1 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
+> **DSH 兼容性**：当前 1.4.2 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
 > `engines.dsh` 为 `^0.4.0-rc.1`，同时接受 `0.4.0` 正式版。仍在使用 DSH 0.3.x 时请保留旧版 1.0.0。
+
+### 1.4.2 更新（版本号规则与新图标）
+
+- 新增 [VERSIONING.md](VERSIONING.md)：第二位数字与 DSH 大版本号一致（DSH `0.4.x` → `1.4.x`）；
+  修复、完善或新增功能/插件只顺延最后一位；第一位由作者决定，一般只在重大改动时顺延。
+- 按规则统一组合包与五个子包的版本为 **1.4.2**（更早的 1.1.x / 1.2.x 发布记录保留原编号）。
+- 更换「奇思妙想」主图标：由提供的角色头像 PNG 自动描摹为透明底矢量 SVG（195×195、490 条路径，无嵌入位图）；
+  生成脚本与描摹参数见 [tools/vectorize-icon.mjs](tools/vectorize-icon.mjs)。`packages/` 下子插件的图标不变。
 
 ### 1.2.1 更新（修复壁纸主题设置被改写）
 
@@ -57,7 +65,9 @@ dsh-lxq-brilliantideas/
 ├─ cordis.patch.yml      # 插入五行独立的宿主入口
 ├─ locale/               # 主包在插件页的标题、描述与详情
 ├─ docs/DETAIL.md        # 插件详情页
-├─ icon.svg
+├─ icon.svg              # 主图标：角色头像的矢量描摹（生成脚本见 tools/vectorize-icon.mjs）
+├─ VERSIONING.md         # 版本号规则
+├─ tools/vectorize-icon.mjs # 把位图图标自动描摹成 SVG 的脚本
 └─ packages/
    ├─ dsh-lxq-askimage/           # 带图提问（宿主工具）
    ├─ dsh-lxq-gocom/              # 纯聊天（纯配置预设）
@@ -65,6 +75,13 @@ dsh-lxq-brilliantideas/
    ├─ dsh-lxq-stopallplugin/      # 插件关停（宿主接口 + 重启助手 + 客户端工具栏按钮与重启提示）
    └─ dsh-lxq-thinkinglanguage/   # 思考语言（宿主 + 客户端设置页）
 ```
+
+## 版本号规则
+
+版本号形如 `主.适.修订`（当前 `1.4.2`）：第二位与 DSH 的大版本号保持一致（DSH `0.4.x` → `1.4.x`），
+只有适配 DSH 版本更新时才顺延第二位；修复、完善当前插件或新增功能/插件时只顺延最后一位（如
+`1.1.1` → `1.1.2`）；第一位由作者决定，一般只在重大改动时顺延。完整规则、示例与历史编号说明见
+[VERSIONING.md](VERSIONING.md)。
 
 五个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
 主包通过 `file:` 依赖把它们囊括进来，由主包的 `cordis.patch.yml` 一次性

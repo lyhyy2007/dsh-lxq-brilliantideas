@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-gocom",
-  "version": "1.2.0",
+  "version": "1.4.2",
   "type": "module",
   "description": "纯聊天：只对话和联网搜索，不执行命令、不改文件的 Agent 预设",
   "exports": {

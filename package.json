@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-brilliantideas",
-  "version": "1.2.1",
+  "version": "1.4.2",
   "description": "奇思妙想插件合集：把带图提问（dsh-lxq-askimage）、纯聊天（dsh-lxq-gocom）、废话打断（dsh-lxq-repeatguard）、思考语言（dsh-lxq-thinkinglanguage）、插件关停（dsh-lxq-stopallplugin）五个插件合成一个组合包，并支持在插件页面分别自由开关。",
   "type": "module",
   "exports": {
@@ -14,6 +14,8 @@
     "locale",
     "docs",
     "icon.svg",
+    "VERSIONING.md",
+    "tools",
     "packages",
     "README.md",
     "LICENSE",
