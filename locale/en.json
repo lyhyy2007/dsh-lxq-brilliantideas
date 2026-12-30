@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Brilliant Ideas",
-    "description": "dsh-lxq-brilliantideas: one bundle that combines four plugins — Ask with image, Repeat guard, Thinking language, and Stop all plugins. Ask with image shows screenshots, error dialogs, design drafts, charts, blurry photos, approval previews or captchas inside the question card and returns structured answers; Repeat guard interrupts filler-sentence loops while the model thinks; Thinking language picks the language used for reasoning; Stop all plugins adds a 停用插件 button to the Plugins page toolbar to disable all third-party plugins and offers a 6-second restart prompt. Each feature can be switched on or off independently on the Plugins page.",
+    "description": "dsh-lxq-brilliantideas: one bundle that combines five plugins — Ask with image, Repeat guard, Thinking language, Stop all plugins, and Big Fat Fish's Novel Library (pull novels). Ask with image shows screenshots, error dialogs, design drafts, charts, blurry photos, approval previews or captchas inside the question card and returns structured answers; Repeat guard interrupts filler-sentence loops while the model thinks; Thinking language picks the language used for reasoning; Stop all plugins adds a 停用插件 button to the Plugins page toolbar to disable all third-party plugins and offers a 6-second restart prompt; Novel Library opens a bookstore and bookshelf from the sidebar for reading online novels and local TXT books, with favorites, resume progress, automatic pulling, and AI pulling. Each feature can be switched on or off independently on the Plugins page.",
     "detail": "docs/DETAIL.md"
   }
 }
