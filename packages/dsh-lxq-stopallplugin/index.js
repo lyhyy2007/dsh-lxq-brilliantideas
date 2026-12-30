@@ -10,8 +10,8 @@
  * 实际的重启动作交给独立的 restart-helper.cjs 进程，这样即使宿主被停用或退出，重启也能完成。
  */
 import { spawn } from 'node:child_process'
-import { mkdtempSync, writeFileSync } from 'node:fs'
-import { tmpdir } from 'node:os'
+import { mkdtempSync, readFileSync, renameSync, writeFileSync } from 'node:fs'
+import { homedir, tmpdir } from 'node:os'
 import { dirname, join } from 'node:path'
 import { fileURLToPath } from 'node:url'
 
@@ -24,6 +24,55 @@ const FALLBACK_SELF_BUNDLE = 'dsh-lxq-brilliantideas'
 const ACCEPTED = new Set(['applied', 'restart-required', 'overridden'])
 
 const errorText = (error) => (error && typeof error === 'object' && 'message' in error ? String(error.message) : String(error))
+
+/**
+ * 壁纸引擎（dsh-plugin-wallpaper-engine）的数据目录与它自己的 lib/kernel/data-dir.js 保持同一解析顺序：
+ * 优先 DSH_WE_DATA_DIR，否则 ~/.dsh-wallpaper-engine。
+ */
+function wallpaperConfigPath() {
+  const override = typeof process.env.DSH_WE_DATA_DIR === 'string' ? process.env.DSH_WE_DATA_DIR.trim() : ''
+  return join(override !== '' ? override : join(homedir(), '.dsh-wallpaper-engine'), 'config.json')
+}
+
+/** 读取壁纸引擎的主题模式（glass / light / dark）；文件不存在或不可解析时返回 undefined。 */
+export function readWallpaperThemeMode(file = wallpaperConfigPath()) {
+  try {
+    const config = JSON.parse(readFileSync(file, 'utf8'))
+    const mode = config && typeof config === 'object' && config.settings && typeof config.settings === 'object'
+      ? config.settings.themeMode
+      : undefined
+    return typeof mode === 'string' ? mode : undefined
+  } catch {
+    return undefined
+  }
+}
+
+/**
+ * 壁纸引擎的已知副作用：玻璃主题不可用（被停用，或停用过程中的重组合）时，它会把「让路」后的
+ * themeMode（light / dark）写回用户配置，之后重新启用也回不到液态玻璃。
+ *
+ * 点击「停用插件」前若壁纸引擎正处于 glass，停用完成后发现同一个 config.json 的 themeMode 被改成
+ * light/dark，就把它恢复为 glass；其余内容逐字保留。只在原值是 glass 时生效，不干预用户主动选择深色/浅色。
+ */
+export function restoreWallpaperThemeMode(originalMode, file = wallpaperConfigPath()) {
+  if (originalMode !== 'glass') return false
+  try {
+    const current = readWallpaperThemeMode(file)
+    if (current !== 'light' && current !== 'dark') return false
+    const raw = readFileSync(file, 'utf8')
+    const pattern = new RegExp(`"themeMode"\\s*:\\s*"${current}"`)
+    if (!pattern.test(raw)) return false
+    const next = raw.replace(pattern, '"themeMode":"glass"')
+    const parsed = JSON.parse(next)
+    if (!parsed || parsed.settings?.themeMode !== 'glass') return false
+    const temp = `${file}.lxq-stopall.tmp`
+    writeFileSync(temp, next, 'utf8')
+    renameSync(temp, file)
+    return true
+  } catch {
+    return false
+  }
+}
 
 /** 官方桌面端由 Electron 主进程 fork 出 dsh-desktop-host，并通过 IPC 连接。 */
 function isDesktopHost() {
@@ -101,6 +150,8 @@ export function apply(ctx) {
     const handleStop = async (request, response) => {
       if (refuse(request, response)) return
       try {
+        // 壁纸引擎会在被停用/玻璃让路时把 themeMode 持久化成 light/dark；先记住原值，停用后若被改写则恢复。
+        const wallpaperMode = readWallpaperThemeMode()
         const { targets, self, selfName } = await inspectBundles()
         const stopped = []
         const failed = []
@@ -109,6 +160,11 @@ export function apply(ctx) {
           const outcome = await applyStop(bundle)
           if (outcome.ok) stopped.push(bundle.name)
           else failed.push({ name: bundle.name, error: outcome.error })
+        }
+        // 客户端保存设置可能略晚于 setBundleEnabled 返回，立刻恢复一次，再补两次延迟检查。
+        restoreWallpaperThemeMode(wallpaperMode)
+        for (const delay of [600, 1600]) {
+          setTimeout(() => { restoreWallpaperThemeMode(wallpaperMode) }, delay)
         }
         sendJson(response, 200, {
           ok: true,
