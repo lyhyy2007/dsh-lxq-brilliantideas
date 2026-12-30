@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Brilliant Ideas",
-    "description": "dsh-lxq-brilliantideas: one bundle that combines four plugins — Ask with image, Go Com (pure chat), Repeat guard, and Thinking language. Each feature can be switched on or off independently on the Plugins page.",
+    "description": "dsh-lxq-brilliantideas: one bundle that combines five plugins — Ask with image, Go Com (pure chat), Repeat guard, Thinking language, and Stop all plugins. Stop all plugins adds a 停用插件 button to the Plugins page toolbar that disables every enabled community plugin and offers a 6-second restart prompt with Cancel and Confirm. Each feature can be switched on or off independently on the Plugins page.",
     "detail": "docs/DETAIL.md"
   }
 }

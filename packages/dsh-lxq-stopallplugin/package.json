@@ -1,0 +1,40 @@
+{
+  "name": "dsh-lxq-stopallplugin",
+  "version": "1.2.0",
+  "description": "在「插件」页工具栏添加「停用插件」按钮：一键停用所有已启用的非官方插件，并提示重启 DeepSeek Harness（6 秒倒计时，可取消或确认）。",
+  "icon": "./icon.svg",
+  "type": "module",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "restart-helper.cjs",
+    "client.js",
+    "cordis.patch.yml",
+    "locale",
+    "docs",
+    "icon.svg",
+    "README.md"
+  ],
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "license": "MIT",
+  "author": "lxq"
+}

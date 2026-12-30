@@ -1,11 +1,25 @@
 # dsh-lxq-brilliantideas · 奇思妙想
 
-把四个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
+把五个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
 
 GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
-> **DSH 兼容性**：当前 1.1.0 适配 DSH 0.4.x，已在 `0.4.0-rc.1` 实测；
+> **DSH 兼容性**：当前 1.2.0 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
 > `engines.dsh` 为 `^0.4.0-rc.1`，同时接受 `0.4.0` 正式版。仍在使用 DSH 0.3.x 时请保留旧版 1.0.0。
+
+### 1.2.0 更新（新增「插件关停」）
+
+- 组合包与五个子包统一升至 1.2.0。
+- 新增附属插件 **插件关停**（`dsh-lxq-stopallplugin`）：在「插件」页面（「我的」标签）
+  工具栏「刷新」按钮左侧添加 **停用插件** 按钮。点击后停用当前 profile 中所有
+  **已安装、已启用、非官方** 的插件，随后弹出 **6 秒倒计时** 的重启提示，提供
+  **取消** 和 **确认**：
+  - **确认** 或倒计时结束：连同「奇思妙想」组合包自身一起停用并重启 DeepSeek Harness
+    （桌面端重新启动应用，Web 端按启动当前 profile 的命令行重新拉起）。
+  - **取消**（或按 `Esc`）：停止倒计时，停用「奇思妙想」组合包自身，但不重启。
+- 重启后所有第三方插件（包括「奇思妙想」自身）都处于停用状态，官方内置与官方可选插件
+  不受影响；需要恢复时在「插件」页重新打开对应开关即可。
+- 其余四个子包只同步版本号，不再有功能改动。
 
 ### 1.1.0 更新（DSH 0.4）
 
@@ -23,6 +37,7 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 | 纯聊天 | `dsh-lxq-gocom` | `@local/dsh-go-com` | 网页式 Agent 预设「纯聊天」：只对话和联网搜索，不执行命令、不改文件。 |
 | 废话打断 | `dsh-lxq-repeatguard` | [`dsh-repeat-guard`](https://github.com/xiaozhuyuqing/dsh-repeat-guard) | 检测思考过程中的碎句复读（“唱歌”），命中后打断本次生成并让模型重新回答。 |
 | 思考语言 | `dsh-lxq-thinkinglanguage` | [`dsh-thinking-language`](https://github.com/qingmomo233/dsh-thinking-language) | 选择模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
+| 插件关停 | `dsh-lxq-stopallplugin` | 新增 | 在「插件」页工具栏「刷新」左侧添加「停用插件」按钮：一键停用所有已启用的非官方插件，并弹出 6 秒倒计时的重启提示（取消／确认）。 |
 
 ## 结构
 
@@ -30,8 +45,8 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
 ```text
 dsh-lxq-brilliantideas/
-├─ package.json          # 主包，声明 dsh.bundle.patch 与四个子包依赖
-├─ cordis.patch.yml      # 插入四行独立的宿主入口
+├─ package.json          # 主包，声明 dsh.bundle.patch 与五个子包依赖
+├─ cordis.patch.yml      # 插入五行独立的宿主入口
 ├─ locale/               # 主包在插件页的标题、描述与详情
 ├─ docs/DETAIL.md        # 插件详情页
 ├─ icon.svg
@@ -39,29 +54,31 @@ dsh-lxq-brilliantideas/
    ├─ dsh-lxq-askimage/           # 带图提问（宿主工具）
    ├─ dsh-lxq-gocom/              # 纯聊天（纯配置预设）
    ├─ dsh-lxq-repeatguard/        # 废话打断（宿主 + 客户端设置页）
+   ├─ dsh-lxq-stopallplugin/      # 插件关停（宿主接口 + 重启助手 + 客户端工具栏按钮与重启提示）
    └─ dsh-lxq-thinkinglanguage/   # 思考语言（宿主 + 客户端设置页）
 ```
 
-四个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
+五个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
 主包通过 `file:` 依赖把它们囊括进来，由主包的 `cordis.patch.yml` 一次性
-插入四个独立条目：带图提问、废话打断、思考语言是可直接导入的宿主插件入口，
+插入五个独立条目：带图提问、废话打断、插件关停、思考语言是可直接导入的宿主插件入口，
 纯聊天是内联的「纯聊天」Agent 预设条目（`@deepseek-ai/dsh-agent-preset`）。
-废话打断与思考语言各自带 `dsh.client` 声明与语言包，客户端设置页随对应
-宿主行一起停用或恢复；因此四个功能在插件页各有独立的开关。
+废话打断与思考语言各自带客户端设置页，插件关停带工具栏按钮与重启提示弹窗，
+它们的客户端界面随对应宿主行一起停用或恢复；因此五个功能在插件页各有独立的开关。
 
-## 分别开关四个插件
+## 分别开关五个插件
 
 安装并启用 `dsh-lxq-brilliantideas` 后，打开 DSH 的「插件」页面。在列表里
-可以看到来自本组合包的四行：
+可以看到来自本组合包的五行：
 
 - `dsh-lxq-askimage` —— 带图提问
 - `dsh-lxq-gocom` —— 纯聊天
 - `dsh-lxq-repeatguard` —— 废话打断
+- `dsh-lxq-stopallplugin` —— 插件关停
 - `dsh-lxq-thinkinglanguage` —— 思考语言
 
-每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这四行中
-对应的宿主入口与（若有）它的客户端设置页，其余三个照常工作；重新打开即可
-恢复。也可以只留其中一个启用，其余三个关闭。
+每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这五行中
+对应的宿主入口与（若有）它的客户端界面，其余四个照常工作；重新打开即可
+恢复。也可以只留其中一个启用，其余四个关闭。
 
 各功能的设置位置：
 
@@ -69,6 +86,9 @@ dsh-lxq-brilliantideas/
 - **纯聊天**：启用后，在新对话的预设选择器里多出「纯聊天」，选择即用。
 - **废话打断**：在「设置 → 废话打断」页面调整复读次数阈值（默认 3）。
 - **思考语言**：在「设置 → 思考语言」页面选择语言（跟随系统或十种固定语言）。
+- **插件关停**：无需设置；在「插件」页（「我的」标签）工具栏点击「停用插件」即可。
+  点击后会停用所有已安装、已启用、非官方的插件并弹出重启提示（6 秒倒计时，取消／确认）。
+  重启后「奇思妙想」自身也会停用，按钮随之消失，需要时在「插件」页重新启用即可。
 
 ## 安装
 
@@ -83,23 +103,23 @@ plugin_manager action=install_bundle target=github:lyhyy2007/dsh-lxq-brilliantid
 等价的完整 Git 地址是
 `git+https://github.com/lyhyy2007/dsh-lxq-brilliantideas.git`。
 安装由 pnpm 从 GitHub 拉取仓库，然后在「插件」页面确认
-`dsh-lxq-brilliantideas` 组合包及其四行入口。
+`dsh-lxq-brilliantideas` 组合包及其五行入口。
 
 ### 从本地目录安装（开发调试）
 
 使用 DSH 的插件管理器安装本目录（`plugin_manager` 的 `install_bundle`，
 target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
-`dependencies` 中通过 `file:` 声明四个子包，安装时会一并装入。
+`dependencies` 中通过 `file:` 声明五个子包，安装时会一并装入。
 
 也可以直接让 profile 的 `package.json` 依赖指向本目录后执行
 `pnpm install`。若使用 `link:` 形式的依赖（pnpm 对本地目录的默认形式），
 被链接包自身的依赖不会被 pnpm 安装，此时需要确保 profile 的
-`node_modules` 顶层已能解析四个子包；推荐使用 `file:` 形式或让插件管理器
+`node_modules` 顶层已能解析五个子包；推荐使用 `file:` 形式或让插件管理器
 安装。
 
 ### 作为独立插件使用某个子包
 
-四个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
+五个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
 下对应目录；GitHub 仓库按根组合包安装，不支持直接指定仓库内的子目录。
 单独安装子包时，不要在 profile 中同时启用它和本组合包，否则同名入口会重复。
 
@@ -140,3 +160,4 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
   修改。上游仓库的 `LICENSE` 文件是 Apache License 2.0 全文，本包据此沿用 Apache-2.0
   （见子包 `LICENSE` 与 `NOTICE`）；上游 `package.json` 中仍写 `"license": "MIT"`，与许可文件不一致，
   详见 `THIRD_PARTY_NOTICES.md`。
+- **插件关停**：本组合包新增的附属插件，采用 MIT 许可，代码位于 `packages/dsh-lxq-stopallplugin/`。
