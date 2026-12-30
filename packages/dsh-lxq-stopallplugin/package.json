@@ -1,7 +1,7 @@
 {
   "name": "dsh-lxq-stopallplugin",
-  "version": "1.4.2",
-  "description": "在「插件」页工具栏添加「停用插件」按钮：一键停用所有已启用的非官方插件，并提示重启 DeepSeek Harness（6 秒倒计时，可取消或确认）。",
+  "version": "1.4.3",
+  "description": "在「插件」页加一个「停用插件」按钮：一键停用全部第三方插件，并提示重启（6 秒倒计时，可取消）。",
   "icon": "./icon.svg",
   "type": "module",
   "main": "index.js",

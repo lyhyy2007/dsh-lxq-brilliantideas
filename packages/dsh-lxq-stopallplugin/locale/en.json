@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Stop all plugins",
-    "description": "Adds a 停用插件 button to the Plugins page toolbar that disables every enabled, installed community plugin, then shows a restart prompt with a 6-second countdown, Cancel, and Confirm."
+    "description": "Adds a 停用插件 (Stop plugins) button to the Plugins page: disable all third-party plugins in one click, then get a 6-second restart prompt with Cancel and Confirm."
   }
 }

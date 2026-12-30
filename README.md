@@ -1,11 +1,18 @@
 # dsh-lxq-brilliantideas · 奇思妙想
 
-把五个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
+把四个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
 
 GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
-> **DSH 兼容性**：当前 1.4.2 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
+> **DSH 兼容性**：当前 1.4.3 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
 > `engines.dsh` 为 `^0.4.0-rc.1`，同时接受 `0.4.0` 正式版。仍在使用 DSH 0.3.x 时请保留旧版 1.0.0。
+
+### 1.4.3 更新（简介完善与移除纯聊天）
+
+- **带图提问**：简介不再只写验证码，补充了除验证码外的用途（截图确认、报错排查、设计稿与候选图挑选、图表与数据核对、模糊内容辨认、带图决策卡、多题一组、看图审批、看图指认等），并说明 `detail` 支持 GFM Markdown、本地图片可用 `{{image:...}}` 内联、支持选项与多选；工具描述同步更新。
+- **其余子插件**：废话打断、插件关停、思考语言的简介（README 开头、插件页描述、`package.json` description）改为更简洁明了的表述；详细操作说明不变。
+- **移除「纯聊天」**（`dsh-lxq-gocom`）：DSH 官方更新后已内置纯聊天预设，组合包不再提供该子包，剩余四个子插件。
+- 组合包与四个子包统一升至 **1.4.3**。
 
 ### 1.4.2 更新（版本号规则与新图标）
 
@@ -49,11 +56,10 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
 | 功能 | 子包（新包名） | 原名 | 说明 |
 | --- | --- | --- | --- |
-| 带图提问 | `dsh-lxq-askimage` | `@local/ask-with-image` | 新增 `ask_user_question_image` 工具：问题卡片渲染 Markdown 详情，验证码、截图等图片直接显示在问题里。 |
-| 纯聊天 | `dsh-lxq-gocom` | `@local/dsh-go-com` | 网页式 Agent 预设「纯聊天」：只对话和联网搜索，不执行命令、不改文件。 |
-| 废话打断 | `dsh-lxq-repeatguard` | [`dsh-repeat-guard`](https://github.com/xiaozhuyuqing/dsh-repeat-guard) | 检测思考过程中的碎句复读（“唱歌”），命中后打断本次生成并让模型重新回答。 |
-| 思考语言 | `dsh-lxq-thinkinglanguage` | [`dsh-thinking-language`](https://github.com/qingmomo233/dsh-thinking-language) | 选择模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
-| 插件关停 | `dsh-lxq-stopallplugin` | 新增 | 在「插件」页工具栏「刷新」左侧添加「停用插件」按钮：一键停用所有已启用的非官方插件，并弹出 6 秒倒计时的重启提示（取消／确认）。 |
+| 带图提问 | `dsh-lxq-askimage` | `@local/ask-with-image` | 新增 `ask_user_question_image` 工具：在问题卡片里直接显示图片，用于截图确认、报错排查、设计稿挑选、图表核对、模糊内容辨认、带图决策卡、多题一组、看图审批等，验证码只是其中一种。 |
+| 废话打断 | `dsh-lxq-repeatguard` | [`dsh-repeat-guard`](https://github.com/xiaozhuyuqing/dsh-repeat-guard) | 模型思考时陷入碎片复读（“唱歌”）就自动打断，并提醒它直接调用工具或继续正事。 |
+| 思考语言 | `dsh-lxq-thinkinglanguage` | [`dsh-thinking-language`](https://github.com/qingmomo233/dsh-thinking-language) | 设置模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
+| 插件关停 | `dsh-lxq-stopallplugin` | 新增 | 在「插件」页加一个「停用插件」按钮：一键停用全部第三方插件，并提示重启（6 秒倒计时，可取消）。 |
 
 ## 结构
 
@@ -61,8 +67,8 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
 ```text
 dsh-lxq-brilliantideas/
-├─ package.json          # 主包，声明 dsh.bundle.patch 与五个子包依赖
-├─ cordis.patch.yml      # 插入五行独立的宿主入口
+├─ package.json          # 主包，声明 dsh.bundle.patch 与四个子包依赖
+├─ cordis.patch.yml      # 插入四行独立的宿主入口
 ├─ locale/               # 主包在插件页的标题、描述与详情
 ├─ docs/DETAIL.md        # 插件详情页
 ├─ icon.svg              # 主图标：角色头像的矢量描摹（生成脚本见 tools/vectorize-icon.mjs）
@@ -70,7 +76,6 @@ dsh-lxq-brilliantideas/
 ├─ tools/vectorize-icon.mjs # 把位图图标自动描摹成 SVG 的脚本
 └─ packages/
    ├─ dsh-lxq-askimage/           # 带图提问（宿主工具）
-   ├─ dsh-lxq-gocom/              # 纯聊天（纯配置预设）
    ├─ dsh-lxq-repeatguard/        # 废话打断（宿主 + 客户端设置页）
    ├─ dsh-lxq-stopallplugin/      # 插件关停（宿主接口 + 重启助手 + 客户端工具栏按钮与重启提示）
    └─ dsh-lxq-thinkinglanguage/   # 思考语言（宿主 + 客户端设置页）
@@ -78,37 +83,34 @@ dsh-lxq-brilliantideas/
 
 ## 版本号规则
 
-版本号形如 `主.适.修订`（当前 `1.4.2`）：第二位与 DSH 的大版本号保持一致（DSH `0.4.x` → `1.4.x`），
+版本号形如 `主.适.修订`（当前 `1.4.3`）：第二位与 DSH 的大版本号保持一致（DSH `0.4.x` → `1.4.x`），
 只有适配 DSH 版本更新时才顺延第二位；修复、完善当前插件或新增功能/插件时只顺延最后一位（如
 `1.1.1` → `1.1.2`）；第一位由作者决定，一般只在重大改动时顺延。完整规则、示例与历史编号说明见
 [VERSIONING.md](VERSIONING.md)。
 
-五个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
+四个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
 主包通过 `file:` 依赖把它们囊括进来，由主包的 `cordis.patch.yml` 一次性
-插入五个独立条目：带图提问、废话打断、插件关停、思考语言是可直接导入的宿主插件入口，
-纯聊天是内联的「纯聊天」Agent 预设条目（`@deepseek-ai/dsh-agent-preset`）。
+插入四个独立条目：带图提问、废话打断、插件关停、思考语言，都是可直接导入的宿主插件入口。
 废话打断与思考语言各自带客户端设置页，插件关停带工具栏按钮与重启提示弹窗，
-它们的客户端界面随对应宿主行一起停用或恢复；因此五个功能在插件页各有独立的开关。
+它们的客户端界面随对应宿主行一起停用或恢复；因此四个功能在插件页各有独立的开关。
 
-## 分别开关五个插件
+## 分别开关四个插件
 
 安装并启用 `dsh-lxq-brilliantideas` 后，打开 DSH 的「插件」页面。在列表里
-可以看到来自本组合包的五行：
+可以看到来自本组合包的四行：
 
 - `dsh-lxq-askimage` —— 带图提问
-- `dsh-lxq-gocom` —— 纯聊天
 - `dsh-lxq-repeatguard` —— 废话打断
 - `dsh-lxq-stopallplugin` —— 插件关停
 - `dsh-lxq-thinkinglanguage` —— 思考语言
 
-每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这五行中
-对应的宿主入口与（若有）它的客户端界面，其余四个照常工作；重新打开即可
-恢复。也可以只留其中一个启用，其余四个关闭。
+每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这四行中
+对应的宿主入口与（若有）它的客户端界面，其余三个照常工作；重新打开即可
+恢复。也可以只留其中一个启用，其余三个关闭。
 
 各功能的设置位置：
 
 - **带图提问**：无需设置，启用后模型即可使用 `ask_user_question_image` 工具。
-- **纯聊天**：启用后，在新对话的预设选择器里多出「纯聊天」，选择即用。
 - **废话打断**：在「设置 → 废话打断」页面调整复读次数阈值（默认 3）。
 - **思考语言**：在「设置 → 思考语言」页面选择语言（跟随系统或十种固定语言）。
 - **插件关停**：无需设置；在「插件」页（「我的」标签）工具栏点击「停用插件」即可。
@@ -128,23 +130,23 @@ plugin_manager action=install_bundle target=github:lyhyy2007/dsh-lxq-brilliantid
 等价的完整 Git 地址是
 `git+https://github.com/lyhyy2007/dsh-lxq-brilliantideas.git`。
 安装由 pnpm 从 GitHub 拉取仓库，然后在「插件」页面确认
-`dsh-lxq-brilliantideas` 组合包及其五行入口。
+`dsh-lxq-brilliantideas` 组合包及其四行入口。
 
 ### 从本地目录安装（开发调试）
 
 使用 DSH 的插件管理器安装本目录（`plugin_manager` 的 `install_bundle`，
 target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
-`dependencies` 中通过 `file:` 声明五个子包，安装时会一并装入。
+`dependencies` 中通过 `file:` 声明四个子包，安装时会一并装入。
 
 也可以直接让 profile 的 `package.json` 依赖指向本目录后执行
 `pnpm install`。若使用 `link:` 形式的依赖（pnpm 对本地目录的默认形式），
 被链接包自身的依赖不会被 pnpm 安装，此时需要确保 profile 的
-`node_modules` 顶层已能解析五个子包；推荐使用 `file:` 形式或让插件管理器
+`node_modules` 顶层已能解析四个子包；推荐使用 `file:` 形式或让插件管理器
 安装。
 
 ### 作为独立插件使用某个子包
 
-五个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
+四个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
 下对应目录；GitHub 仓库按根组合包安装，不支持直接指定仓库内的子目录。
 单独安装子包时，不要在 profile 中同时启用它和本组合包，否则同名入口会重复。
 
@@ -155,7 +157,8 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 
 1. 在 profile 的 `dsh.profile.bundles` 中移除旧的
    `@local/ask-with-image`、`@local/dsh-go-com`、`dsh-thinking-language`
-   三项，加入 `dsh-lxq-brilliantideas`。
+   三项，加入 `dsh-lxq-brilliantideas`。其中 `@local/dsh-go-com`（纯聊天）已不再并入本组合包——
+   DSH 官方更新后已内置纯聊天预设，停用这个旧插件即可。
 2. 停用旧的独立插件，改用插件管理器从 GitHub 安装本组合包。
    仍需手工整理 profile 时，在 `dependencies` 中移除旧的三条 `link:` 依赖。
 3. 若旧 profile 的 `cordis.patch.yml` 里有针对旧入口 id 的配置覆盖，
@@ -178,7 +181,7 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
 主包的组合与集成代码采用 MIT 许可（见 `LICENSE`），第三方来源、许可与修改声明汇总在
 `THIRD_PARTY_NOTICES.md`。
 
-- **带图提问、纯聊天**：代码权利归各自原作者。
+- **带图提问**：代码权利归各自原作者。
 - **废话打断**：基于 [xiaozhuyuqing/dsh-repeat-guard](https://github.com/xiaozhuyuqing/dsh-repeat-guard)
   修改，沿用上游 MIT 许可（Copyright (c) 2026 yuqing，见子包 `LICENSE`）。
 - **思考语言**：基于 [qingmomo233/dsh-thinking-language](https://github.com/qingmomo233/dsh-thinking-language)

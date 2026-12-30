@@ -1,7 +1,7 @@
 {
   "name": "dsh-lxq-thinkinglanguage",
-  "version": "1.4.2",
-  "description": "DSH plugin: switch the language of the agent's thinking/reasoning process (简体中文, 繁體中文, English, Русский, Français, Deutsch, Español, العربية, Português, 日本語)",
+  "version": "1.4.3",
+  "description": "Choose the language the model uses for thinking/reasoning: follow the system or pin one of ten languages (简体中文, 繁體中文, English, Русский, Français, Deutsch, Español, العربية, Português, 日本語).",
   "license": "Apache-2.0",
   "keywords": [
     "deepseek",

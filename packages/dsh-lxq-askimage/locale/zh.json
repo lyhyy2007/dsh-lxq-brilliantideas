@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "带图提问",
-    "description": "新增 ask_user_question_image 工具：问题卡片渲染 Markdown 详情，验证码或截图直接显示在需要回答的问题里。",
+    "description": "新增 ask_user_question_image 工具：把图片直接放进问题卡片，让用户对照图片回答。可用于截图确认、报错排查、设计稿挑选、图表核对、模糊内容辨认、预览审批和验证码等；详情支持 GFM Markdown，可选项、多选，也可一次问多题。",
     "detail": "docs/DETAIL.md"
   }
 }

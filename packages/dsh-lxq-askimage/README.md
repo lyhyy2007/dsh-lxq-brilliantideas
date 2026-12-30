@@ -1,10 +1,42 @@
 # dsh-lxq-askimage（带图提问）
 
-A DSH bundle that adds `ask_user_question_image`: the same structured question flow as `ask_user_question`,
-but the question card renders the `detail` field as Markdown, so an image the user must see (captcha,
-screenshot, chart) appears inside the question itself.
+> 本包是组合包 `dsh-lxq-brilliantideas` 的组成部分「带图提问」；也可以单独作为 bundle 安装（见文末）。
 
-本包是组合包 `dsh-lxq-brilliantideas` 的组成部分「带图提问」。单独使用时，可用
-`plugin_manager` 的 `install_bundle` 安装本目录。内置的 `ask_user_question` 保持可用；本工具是增量能力。
+`ask_user_question_image` 让问题卡片直接显示图片：模型把图片写进 `detail`，用户对照图片作答，答案以结构化结果返回。验证码只是最简单的一种用法。
+
+## 除了验证码，还能用来干什么
+
+| 场景 | 用法 |
+| --- | --- |
+| 截图确认 | 截取当前界面、排版或渲染结果放进题目，让用户选「就这样 / 哪里不对」。 |
+| 报错与现场排查 | 弹窗报错、终端红字、桌面截图嵌进卡片，让用户确认是哪一个、是否继续。 |
+| 设计稿与候选图挑选 | 一次嵌多张候选图，配单选或多选让用户挑定稿（立绘、图标、界面稿、光影预览等）。 |
+| 图表与数据核对 | 把统计图、对比图放进卡片，问口径、趋势或保留哪些指标。 |
+| 模糊内容辨认 | 手写、反光照片、名片、单据、残缺文字连图一起问，用户在 `custom` 里补全。 |
+| 带图决策卡 | `detail` 放图，配合 Markdown 表格列权衡，`options` 给方案与取舍说明，看图选方案一步完成。 |
+| 多题一组 | 例如三张图各选一个配色：每题配一张图，一次提交。 |
+| 看图审批 | 生成的海报、PPT 页、文档截图先让用户过目，再决定继续或返工。 |
+| 看图指认/标注问答 | 图片加逐项列表（字体、间距、颜色……），让用户指出哪一项要改。 |
+| 需要看图的交互题 | 点选文字、滑块拼图、九宫格选图等用户需要看图的题目。 |
+
+## 关键能力
+
+- `detail` 支持 GFM Markdown：图片之外，表格、列表、链接、代码块都可以作为题干上下文。
+- 图片可以是 `http(s)` 链接、`data:` URI，或用 `{{image:<绝对路径>}}` 把本地图片内联为 data URI。
+- 每题支持 `header`、`options`（`label` + `description`，推荐项放第一并标注）、`multi_select`；不填选项时用户可自由输入。
+- 一次可以问多题，每题各自带图；返回 `answers`：每题 `id` + `selected`（+ 可选 `custom`）。
+- 它是内置 `ask_user_question` 的增量补充：内置工具会丢弃 `detail`，本工具把这条看图通路补上，答题流程与返回结构完全一致。
+
+## 注意
+
+- 本地图片只有 `.jpg/.jpeg` 会按 `image/jpeg` 内联，其余一律按 `image/png` 处理；请优先使用 PNG/JPEG，避免 webp/gif 因 MIME 标错显示异常。
+- `{{image:...}}` 读不到文件时会静默替换为空字符串；请使用绝对路径并确保有读取权限。
+- 图片最终能否显示取决于客户端 MarkdownText 的内容策略；不渲染时会退化为纯文本链接。
+
+完整用法与示例见 [docs/DETAIL.md](docs/DETAIL.md)。
+
+## 安装
+
+本包是组合包 `dsh-lxq-brilliantideas` 的子包，随组合包一起安装和启用；也可把本目录作为独立 bundle 安装。内置的 `ask_user_question` 保持可用；本工具是增量能力。
 
 ![icon](icon.svg)

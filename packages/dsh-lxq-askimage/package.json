@@ -1,8 +1,8 @@
 {
   "name": "dsh-lxq-askimage",
-  "version": "1.4.2",
+  "version": "1.4.3",
   "type": "module",
-  "description": "Adds an ask_user_question_image tool whose question card renders Markdown detail, so an image the user must see (captcha, screenshot) appears inside the question itself.",
+  "description": "Adds ask_user_question_image: show images inside the question card (screenshots, error dialogs, design drafts, charts, blurry photos, approval previews, captchas) and get a structured answer. Supports GFM Markdown detail, options, multi-select, and multiple questions.",
   "exports": {
     ".": "./index.js",
     "./cordis.patch.yml": "./cordis.patch.yml",

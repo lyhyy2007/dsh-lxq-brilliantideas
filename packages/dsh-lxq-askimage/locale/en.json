@@ -1,7 +1,7 @@
 {
   "meta": {
     "title": "Ask with image",
-    "description": "Adds an ask_user_question_image tool whose question card renders Markdown detail, so a captcha or screenshot is visible inside the question the user must answer.",
+    "description": "Adds the ask_user_question_image tool: puts images directly inside the question card so the user can answer while looking at them. Useful for confirming screenshots, diagnosing errors, picking among design drafts, checking charts, reading blurry content, approving previews, or solving captchas. GFM Markdown detail, options, multi-select, and multiple questions.",
     "detail": "docs/DETAIL.md"
   }
 }

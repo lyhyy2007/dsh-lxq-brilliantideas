@@ -20,9 +20,9 @@
 - **许可元数据不一致的说明**：上游仓库的 `LICENSE` 文件是 Apache License 2.0 全文，由 qingmomo233 在提交 [`f65dc10`](https://github.com/qingmomo233/dsh-thinking-language/commit/f65dc10014933bf0874449a55ef27485cee13c79)（2026-08-16，提交信息为 `Add Apache-2.0 LICENSE`）中加入；但同一仓库的 `package.json` 自初始提交起一直写 `"license": "MIT"`，从未随之更新，上游仓库也没有 `NOTICE` 文件。本包以明确加入的 `LICENSE` 文件全文为准，沿用 Apache-2.0 分发，并在此如实披露上游元数据的冲突。若上游后续更新其许可声明，应以上游的正式说明为准。
 - **修改说明**：`packages/dsh-lxq-thinkinglanguage` 是上游的修改版。为并入本组合包，修改了包名、插件行 id/name、设置命名空间及客户端模块标识，调整了版本、导出、打包文件列表、引擎兼容范围等元数据，重写并新增了中文文档与 `NOTICE`，并在被修改的 `lib/client.js`、`lib/index.js`、`lib/languages.js` 顶部添加了修改提示。1.1.0 已同步上游 2.2.0 针对 DSH 0.4.0-rc.1 的客户端兼容更新（`meta().stylesheets`、`@deepseek-ai/dsh-client-ui-primitives/client` 与客户端 `inject` 声明），保留本组合包的重命名与打包/文档修改；其它功能逻辑与上游一致。完整修改声明见子包 [`NOTICE`](packages/dsh-lxq-thinkinglanguage/NOTICE)。
 
-## dsh-lxq-askimage（带图提问）与 dsh-lxq-gocom（纯聊天）
+## dsh-lxq-askimage（带图提问）
 
-这两个子包的权利归各自原作者所有；本组合包未对其附加其他开源许可。
+该子包的代码权利归原作者所有；本组合包未对其附加其他开源许可。
 
 ## 再分发
 

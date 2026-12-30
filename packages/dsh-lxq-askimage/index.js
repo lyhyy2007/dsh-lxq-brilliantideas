@@ -34,10 +34,10 @@ function embedImages(detail) {
   })
 }
 
-const description = 'Ask the user a question whose card renders Markdown detail, so an image the user must see '
-  + '(a captcha screenshot, a chart, a page excerpt) is displayed inside the question itself. '
-  + 'Put the image in `detail` as a Markdown image — ![captcha](https://example.com/captcha.png) or a data: URI — '
-  + 'and keep `question` to the short question text. '
+const description = 'Ask the user a question whose card renders GFM Markdown detail, so images the user must see are displayed inside the question itself. '
+  + 'Use it whenever the answer depends on a picture: confirm a screenshot or rendered result, inspect an error dialog, pick among design drafts or candidates, verify a chart or data figure, read blurry or handwritten content, approve a preview, or solve a captcha. '
+  + 'Put the picture in `detail` as a Markdown image — ![alt](https://example.com/x.png), a data: URI, or {{image:<absolute-path>}} for a local file (PNG/JPEG preferred) — and keep `question` to the short question text. '
+  + 'Each question can carry options (label + description), multi_select, and free-form custom answers; ask several illustrated questions in one call. '
   + 'Returns the same answer shape as ask_user_question.'
 
 const questionsSchema = {
@@ -52,7 +52,7 @@ const questionsSchema = {
         properties: {
           id: { type: 'string', description: 'Stable id for this question; echoed in the answer.' },
           question: { type: 'string', description: 'The specific question text; keep it short, the image belongs in `detail`.' },
-          detail: { type: 'string', description: 'Markdown supporting detail rendered in the question card, e.g. an image the user must see. Use {{image:<absolute-path>}} to inline a local image file as a data: URI.' },
+          detail: { type: 'string', description: 'GFM Markdown supporting detail rendered in the question card — typically an image the user must see, but tables, lists, links and code blocks also work. Use {{image:<absolute-path>}} to inline a local image file (PNG/JPEG preferred) as a data: URI.' },
           header: { type: 'string', description: 'Optional short heading for the question.' },
           options: {
             type: 'array',

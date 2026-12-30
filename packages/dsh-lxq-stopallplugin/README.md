@@ -1,9 +1,9 @@
 # dsh-lxq-stopallplugin · 插件关停
 
-「奇思妙想」组合包（`dsh-lxq-brilliantideas`）的附属插件：在 DSH「插件」页面
-「我的」标签的工具栏里添加「停用插件」按钮（位于「刷新」按钮左侧）。
+「奇思妙想」组合包（`dsh-lxq-brilliantideas`）的附属插件：在「插件」页面（「我的」标签）工具栏的
+「刷新」按钮左侧加一个 **停用插件** 按钮，一键关掉所有自己安装的第三方插件。
 
-版本 1.4.2，适用 DSH `^0.4.0-rc.1`（已在 `0.4.0-rc.2` 验证）。版本号规则见仓库根目录的 `VERSIONING.md`。
+版本 1.4.3，适用 DSH `^0.4.0-rc.1`（已在 `0.4.0-rc.2` 验证）。版本号规则见仓库根目录的 `VERSIONING.md`。
 
 ## 功能
 
@@ -22,7 +22,7 @@
 ## 安装
 
 本子包随 `dsh-lxq-brilliantideas`（奇思妙想）一起安装和启用，一般不需要单独安装。
-在主包中它是 `cordis.patch.yml` 插入的第五行 `dsh-lxq-stopallplugin`。
+在主包中它是 `cordis.patch.yml` 插入的独立条目 `dsh-lxq-stopallplugin` 之一。
 
 在本地开发检出里，也可以把插件管理器（`plugin_manager` 的 `install_bundle`）
 的 target 指向这个子包目录单独安装。单独安装时它作为一个独立的 bundle，

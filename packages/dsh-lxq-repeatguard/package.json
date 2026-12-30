@@ -1,7 +1,7 @@
 {
   "name": "dsh-lxq-repeatguard",
-  "version": "1.4.2",
-  "description": "流式输出退化拦截：检测碎片复读，掐断本次生成并提醒模型直接执行工具调用",
+  "version": "1.4.3",
+  "description": "模型思考时陷入碎片复读（“唱歌”）就自动打断，并提醒它直接调用工具或继续正事",
   "icon": "./icon.svg",
   "type": "module",
   "main": "lib/index.js",

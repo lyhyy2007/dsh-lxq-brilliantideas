@@ -1,6 +1,6 @@
 {
   "meta": {
     "title": "Repeat guard",
-    "description": "Stops the model from looping on short filler sentences while thinking, interrupting the stream and asking it to answer again instead of wasting tokens."
+    "description": "When the model loops on filler sentences like “好。” while thinking (“singing”), interrupt it and steer it back to real work instead of wasting tokens."
   }
 }
