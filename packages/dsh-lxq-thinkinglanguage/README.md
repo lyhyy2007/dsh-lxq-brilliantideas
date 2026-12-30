@@ -14,14 +14,15 @@
 - **系统提示词注入** — 选择语言后，插件会向系统提示词注入一条指令，要求模型用该语言
   书写内部推理过程。选择「跟随系统（自动）」时，按以下顺序确定语言：
   设置 → 通用 → 语言里**明确选过**的界面语言 → 操作系统区域 → 英文。
-  指令在每次组装提示词时求值，对**新建会话**生效；已有会话继续使用其已组装的提示词。
-- **提醒注入** — 在对话中持续提醒模型使用所选语言思考（`app:thinking-language-reminder`）。
+  指令在每次组装提示词时求值，对新会话直接生效。
+- **提醒注入** — 在每一步模型调用前追加 `app:thinking-language-reminder` 动态上下文，
+  持续提醒模型使用所选语言思考；因此已存在的会话也会在下一步改用新选的语言。
 
 设置存储于标准用户设置文档的 `dsh-lxq-thinkinglanguage` 命名空间，重启后仍保留。
 
 > 注意：该设置只影响模型的内部思考/链式思考，**不会改变**给用户的最终回答语言。
 
-> **DSH 兼容性**：1.1.0 已同步上游 2.2.0 的 DSH 0.4 客户端适配，声明 `engines.dsh: ^0.4.0-rc.1` 并在 `0.4.0-rc.1` 验证；设置页样式由客户端模块的 `meta().stylesheets` 交给宿主统一安装与清理。
+> **DSH 兼容性**：已同步上游 2.2.0（`7152a0c`）的 DSH 0.4 客户端适配，声明 `engines.dsh: ^0.4.0-rc.1`，已在 `0.4.0-rc.1` 与 `0.4.0-rc.2` 验证；设置页样式由客户端模块的 `meta().stylesheets` 交给宿主统一安装与清理。
 
 ## 支持的语言
 
@@ -37,6 +38,9 @@
 
 推荐直接安装组合包 `dsh-lxq-brilliantideas`（本目录即其
 `packages/dsh-lxq-thinkinglanguage`），然后在插件页面按需开关本行。
+
+在 DeepSeek Harness 中安装组合包：侧栏「插件」→「添加插件」→ 输入
+`github:lyhyy2007/dsh-lxq-brilliantideas`（与插件管理器的 `install_bundle` 等价）。
 也可以把本目录作为独立 bundle 安装：使用应用内插件管理器安装本地目录，
 或让 profile 的依赖指向本目录后执行 `pnpm install`。
 
@@ -62,10 +66,29 @@
 | 插件元数据 | `locale/en.json`、`locale/zh.json` | 插件管理器的标题与说明（未启用插件时也会读取） |
 | 插件图标 | `dshlatking.png` | 经 `exports["./icon"]` 暴露 |
 | Bundle 补丁 | `cordis.patch.yml` | 把插件行插入组合后的配置树（行 id/name 均为 `dsh-lxq-thinkinglanguage`） |
+| 冒烟与不变量测试 | `smoke-test.mjs` | 离线验证宿主提示注入、语言解析、设置读写、schema 与客户端包/样式的约定 |
+| Cordis 集成测试 | `cordis-check.mjs` | 在真实 `@deepseek-ai/cordis` 容器中验证注入、写入即时生效与卸载清理 |
+| 端到端检查（可选） | `e2e-check.mjs` | 对运行中的 `dsh web` 实例验证选中语言后模型思考语言切换；会真实调用模型 |
 
 插件在缺少某个服务或依赖时**降级**而不是整体失效：没有 `systemPrompt` 时设置命名空间仍可用；
 没有设置通道时跳过设置页并记录一次警告；没有 `locale` 服务时设置页使用内置文案；
 设置文档被改坏时视为 `auto` 且不覆盖用户数据；无法识别的系统语言回退英文。
+
+## 测试
+
+离线测试需要先安装开发依赖（`@deepseek-ai/cordis` 与 `@deepseek-ai/schemastery`）：
+
+```sh
+npm install
+node smoke-test.mjs
+node cordis-check.mjs
+# 或一次运行：npm test
+```
+
+这两套测试来自上游 2.2.0，已按本地包名、模块 id 与设置命名空间适配；当前版本在
+DSH 0.4.0-rc.2 上全部通过。`e2e-check.mjs` 是可选的手动端到端检查，需要一个运行中的
+`dsh web` 实例（默认 `http://127.0.0.1:3399`，可用环境变量 `DSH_E2E_URL` 指定），
+会真实调用模型并消耗额度。
 
 ## 许可与来源
 
@@ -84,4 +107,7 @@
 重写并新增了中文文档与 `NOTICE`，并在被修改的 `lib/client.js`、`lib/index.js`、
 `lib/languages.js` 顶部添加了修改提示。v1.1.0 已包含上游 2.2.0 的 DSH 0.4.0-rc.1 兼容更新
 （`meta().stylesheets`、`@deepseek-ai/dsh-client-ui-primitives/client` 与客户端 `inject`），
-仅保留本组合包的重命名与打包/文档修改，详见 [`NOTICE`](NOTICE)。
+仅保留本组合包的重命名与打包/文档修改；1.4.4 又移植了上游 2.2.0 新增的
+`smoke-test.mjs`、`cordis-check.mjs` 与 `e2e-check.mjs`（按本地命名适配）。
+未收录只适用于 DSH ≤ 0.2.3 的 `scripts/patch-apiproxy.mjs`，以及上游专属的
+`CHANGELOG.md`、`README.en.md`。详见 [`NOTICE`](NOTICE)。

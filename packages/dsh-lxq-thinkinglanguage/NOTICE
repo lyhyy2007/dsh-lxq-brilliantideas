@@ -28,5 +28,10 @@ Modifications from upstream:
 - Adjusted package metadata (version, exports, files, engines, and DSH
   compatibility) and documentation.
 - Added Chinese documentation and this NOTICE.
+- Ported upstream 2.2.0's test scripts (smoke-test.mjs, cordis-check.mjs and
+  e2e-check.mjs), adapted to this fork's package, module and settings names;
+  added npm test scripts and shipped the tests in the package. Verified
+  against DSH 0.4.0-rc.2. The upstream scripts/patch-apiproxy.mjs (which only
+  applies to DSH <= 0.2.3), CHANGELOG.md and README.en.md are not included.
 
 The functional logic otherwise remains that of the upstream project.
