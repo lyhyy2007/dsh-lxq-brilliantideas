@@ -153,6 +153,14 @@
 .lxq-nv-shelfcard .sub{font-size:11.5px;color:var(--dsw-alias-label-secondary);max-width:100%;white-space:nowrap;overflow:hidden;text-overflow:ellipsis}
 .lxq-nv-shelfcard.pulling{cursor:default;opacity:.88}
 .lxq-nv-shelfcard.pulling:hover{background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 38%,transparent);transform:none}
+.lxq-nv-shelfcard .sub.pullsub{color:var(--dsw-alias-brand-primary);font-weight:600;font-variant-numeric:tabular-nums}
+.lxq-nv-coverwrap{position:relative;display:inline-flex;flex:none;line-height:0}
+.lxq-nv-ring{position:absolute;left:0;top:0;right:0;bottom:0;display:flex;align-items:center;justify-content:center;border-radius:6px;background:rgba(12,14,18,.5);color:#fff;pointer-events:none}
+.lxq-nv-ring svg{display:block;transform:rotate(-90deg)}
+.lxq-nv-ring .num{position:absolute;font-size:12px;font-weight:700;line-height:1;letter-spacing:-.02em;font-variant-numeric:tabular-nums;text-shadow:0 1px 3px rgba(0,0,0,.45);font-family:system-ui,sans-serif}
+.lxq-nv-ring.spin svg{animation:lxq-nv-ring-spin 1.15s linear infinite}
+.lxq-nv-ring.spin .num{font-size:11px;letter-spacing:0}
+@keyframes lxq-nv-ring-spin{from{transform:rotate(-90deg)}to{transform:rotate(270deg)}}
 .lxq-nv-pullprog{margin:8px 0 10px;padding:10px 12px;border-radius:12px;max-width:440px;background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 46%,transparent);box-shadow:inset 0 0 0 .5px var(--dsw-alias-border-l2)}
 .lxq-nv-pullprog-line{display:flex;justify-content:space-between;align-items:baseline;gap:10px;font-size:12.5px;color:var(--dsw-alias-label-primary);margin-bottom:2px}
 .lxq-nv-pullprog-line .n{color:var(--dsw-alias-label-secondary);font-variant-numeric:tabular-nums;white-space:nowrap}
@@ -327,6 +335,22 @@
         return h('div', { className: 'lxq-nv-cover lxq-nv-cover-' + size, style: { background: 'linear-gradient(155deg,' + pal.a + ' 0%,' + pal.b + ' 100%)' }, title: title },
           inner,
           props.badge ? h('span', { className: 'lxq-nv-badge' }, props.badge) : null
+        )
+      }
+
+      // 封面中央的拉取进度圆环：已知章节进度时显示百分比圆环，未知时显示旋转圆环（如 AI 拉取）。
+      function PullRing(props) {
+        var pct = props.pct
+        var known = typeof pct === 'number' && isFinite(pct)
+        var r = 22, c = 2 * Math.PI * r
+        var clamped = known ? clamp(Math.round(pct), 0, 100) : 0
+        var off = known ? c * (1 - clamped / 100) : c * 0.34
+        return h('div', { className: 'lxq-nv-ring' + (known ? '' : ' spin'), title: props.title || '', 'aria-hidden': 'true' },
+          h('svg', { width: 58, height: 58, viewBox: '0 0 58 58' },
+            h('circle', { cx: 29, cy: 29, r: r, fill: 'none', stroke: 'rgba(255,255,255,.3)', strokeWidth: 4.5 }),
+            h('circle', { cx: 29, cy: 29, r: r, fill: 'none', stroke: '#fff', strokeWidth: 4.5, strokeLinecap: 'round', strokeDasharray: c + ' ' + c, strokeDashoffset: off })
+          ),
+          h('span', { className: 'num' }, props.label || (known ? clamped + '%' : 'AI'))
         )
       }
 
@@ -513,6 +537,12 @@
         var rootRef = useRef(null)
         var inputRef = useRef(null)
         var favorites = appState.favorites || []
+        var [pullJobsList, setPullJobsList] = useState([])
+        var pullingKey = favorites.filter(function (f) { return !!f.pulling }).map(function (f) { return f.sourceId + '|' + f.url }).join(',')
+        var refreshStateRef = useRef(props.refreshState)
+        refreshStateRef.current = props.refreshState
+        var localBooksRef = useRef(localBooks)
+        localBooksRef.current = localBooks
 
         var scan = useCallback(function (path, force) {
           setInfo(function (p) { return Object.assign({}, p, { loading: true, error: '' }) })
@@ -530,6 +560,46 @@
         }, [props.refreshState])
 
         useEffect(function () { if (!PAGE.shelfView) scan() }, [])
+        // 书架里有正在拉取的书时：轮询任务进度（封面上的进度圆环 + 百分比）并定时刷新书架，完成后自动出现可读的本地书。
+        useEffect(function () {
+          if (!pullingKey) { setPullJobsList([]); return }
+          var stopped = false
+          var progressTimer = null
+          var lastStatus = {}
+          function tickProgress() {
+            api('pullJobs', {}).then(function (r) {
+              if (stopped) return
+              var jobs = (r && r.jobs) || []
+              setPullJobsList(jobs)
+              // 有任务进入终态（完成/失败/取消）时立刻扫描一次，书架会自动换成可读的本地书。
+              var finished = false
+              jobs.forEach(function (j) {
+                if (lastStatus[j.jobId] !== j.status && (j.status === 'done' || j.status === 'error' || j.status === 'cancelled')) finished = true
+                lastStatus[j.jobId] = j.status
+              })
+              if (finished) tickScan()
+              progressTimer = setTimeout(tickProgress, 800)
+            }).catch(function () { if (!stopped) progressTimer = setTimeout(tickProgress, 1600) })
+          }
+          function tickScan() {
+            api('libraryScan', {}).then(function (r) {
+              if (stopped || !r) return
+              var books = r.books || []
+              var sig = function (list) { return JSON.stringify((list || []).map(function (b) { return [b.relPath, b.title, b.cover || '', b.chapterCount || 0, b.mtimeMs || 0] })) }
+              var booksChanged = sig(localBooksRef.current) !== sig(books)
+              if (booksChanged) { localBooksRef.current = books; setLocalBooks(books) }
+              if (r.favoritesChanged || booksChanged) {
+                clearApiCache('library')
+                clearLocalDetailCache()
+                if (refreshStateRef.current) refreshStateRef.current()
+              }
+            }).catch(function () { /* keep polling */ })
+          }
+          tickProgress()
+          tickScan()
+          var scanTimer = setInterval(tickScan, 1500)
+          return function () { stopped = true; clearTimeout(progressTimer); clearInterval(scanTimer) }
+        }, [pullingKey])
         useEffect(function () {
           PAGE.shelfView = { pathInput: pathInput, localBooks: localBooks, info: info }
         }, [pathInput, localBooks, info])
@@ -566,7 +636,13 @@
 
         function removeFromShelf(book) {
           return act(async function () {
-            if (book.kind === 'local') {
+            if (book.kind === 'pulling') {
+              await api('pullCancel', { sourceId: book.sourceId, url: book.url, relPath: book.localRelPath || '', title: book.title })
+              props.notify('已停止拉取并移出书架，已清理封面等缓存')
+              clearLocalBookCaches()
+              if (props.refreshState) await props.refreshState()
+              scan(undefined, true)
+            } else if (book.kind === 'local') {
               await api('libraryRemove', { relPath: book.relPath })
               props.notify('已移出书架（本地文件仍保留，之后扫描不再显示）')
               clearLocalBookCaches()
@@ -628,6 +704,25 @@
         var allBooks = localBooks.map(function (b) { return Object.assign({ kind: 'local' }, b) }).concat(placeholderBooks, netBooks)
         var progress = appState.progress || {}
         var pathVal = appState.libraryPath || ''
+        function pullInfoOf(b) {
+          if (b.kind !== 'pulling') return null
+          if (b.pullMode === 'ai') return { pct: null, label: 'AI', text: 'AI 拉取中…', tip: 'AI 正在后台拉取，完成后才能阅读' }
+          var j = null
+          for (var i = 0; i < pullJobsList.length; i++) {
+            var x = pullJobsList[i]
+            if (x.bookUrl === b.url && (!x.sourceId || x.sourceId === b.sourceId)) { j = x; break }
+          }
+          if (!j) return { pct: null, label: '…', text: '正在准备拉取…', tip: '正在准备拉取，完成后才能阅读' }
+          if (j.status === 'done') return { pct: 100, label: '100%', text: '拉取完成，正在刷新书架…', tip: '拉取完成，正在刷新书架' }
+          if (j.status === 'error') return { pct: null, label: '!', text: '拉取失败', tip: j.error || '拉取失败' }
+          if (j.status === 'cancelled') return { pct: null, label: '×', text: '已取消', tip: '已取消拉取' }
+          if (!j.total) {
+            var phaseText = j.phase === 'catalog' ? '正在获取目录…' : (j.phase === 'detail' ? '正在获取书籍信息…' : '正在准备拉取…')
+            return { pct: null, label: '…', text: phaseText, tip: phaseText }
+          }
+          var pct = clamp(Math.floor((j.current || 0) / j.total * 100), 0, 99)
+          return { pct: pct, label: pct + '%', text: '正在拉取 ' + pct + '%（' + (j.current || 0) + '/' + j.total + ' 章）', tip: '正在拉取 ' + pct + '%' }
+        }
 
         return h('div', { ref: rootRef, className: 'lxq-nv-shelfwrap', style: { position: 'relative' } },
           h('div', { className: 'lxq-nv-libbar' },
@@ -651,18 +746,22 @@
                 h('div', { className: 'lxq-nv-shelf-grid' }, allBooks.map(function (b) {
                   var key = b.kind === 'local' ? ('local:' + b.relPath) : ('net:' + b.sourceId + ':' + (b.id || b.url))
                   var pg = progress[key]
+                  var pullInfo = pullInfoOf(b)
                   return h('button', {
                     key: b.kind + ':' + (b.relPath || b.url), type: 'button', className: 'lxq-nv-shelfcard' + (b.kind === 'pulling' ? ' pulling' : ''),
                     onClick: function () {
-                      if (b.kind === 'pulling') { props.notify('《' + b.title + '》正在后台拉取，完成后才能阅读'); return }
+                      if (b.kind === 'pulling') { props.notify('《' + b.title + '》正在后台拉取' + (pullInfo && pullInfo.pct !== null && pullInfo.pct !== undefined ? '（' + pullInfo.label + '）' : '') + '，完成后才能阅读'); return }
                       if (b.kind === 'local') props.onOpenLocal(b); else props.onOpenNet(b)
                     },
                     onContextMenu: function (ev) { openMenu(ev, b) },
-                    title: b.title + (b.kind === 'pulling' ? '（正在拉取，完成后才能阅读）' : '（右键操作）'),
+                    title: b.title + (b.kind === 'pulling' ? '（' + (pullInfo ? pullInfo.text : '正在拉取') + '，完成后才能阅读）' : '（右键操作）'),
                   },
-                    h(BookCover, { title: b.title, size: 'md', badge: b.kind === 'net' ? '网络' : '本地', cover: b.cover || '' }),
+                    h('div', { className: 'lxq-nv-coverwrap' },
+                      h(BookCover, { title: b.title, size: 'md', badge: b.kind === 'net' ? '网络' : '本地', cover: b.cover || '' }),
+                      pullInfo ? h(PullRing, { pct: pullInfo.pct, label: pullInfo.label, title: pullInfo.tip }) : null
+                    ),
                     h('span', { className: 'title' }, b.title),
-                    h('span', { className: 'sub' }, b.kind === 'pulling' ? '正在拉取…（完成后才能阅读）' : (b.kind === 'local' ? ((b.author || '未知') + ' · ' + b.chapterCount + ' 章') : (pg ? ('读到 ' + (pg.chapterTitle || ('第' + (pg.chapterIndex + 1) + '章'))) : '在线阅读')))
+                    h('span', { className: 'sub' + (b.kind === 'pulling' ? ' pullsub' : '') }, b.kind === 'pulling' ? (pullInfo ? pullInfo.text : '正在拉取…') : (b.kind === 'local' ? ((b.author || '未知') + ' · ' + b.chapterCount + ' 章') : (pg ? ('读到 ' + (pg.chapterTitle || ('第' + (pg.chapterIndex + 1) + '章'))) : '在线阅读')))
                   )
                 }))
               )
@@ -778,6 +877,12 @@
             api('pullStatus', { jobId: jobId }).then(function (r) {
               if (cancelled) return
               setJobInfo(r)
+              if (r.status === 'cancelled') {
+                doneHandledRef.current = true
+                clearLocalBookCaches()
+                if (props.refreshState) props.refreshState()
+                return
+              }
               if (r.status === 'done' && !doneHandledRef.current) {
                 doneHandledRef.current = true
                 clearLocalBookCaches()
@@ -822,7 +927,12 @@
 
         function toggleFav() {
           api('favoriteToggle', { book: { sourceId: sourceId, url: seed.url, id: bookId, title: title, author: author, intro: intro, category: (dd && dd.category) || '', status: (dd && dd.status) || '', cover: cover } })
-            .then(function (r) { if (props.onFavorites) props.onFavorites(r.favorites); props.notify(r.favorited ? '已加入书架（网络收藏）' : '已取消收藏') })
+            .then(function (r) {
+              if (props.onFavorites) props.onFavorites(r.favorites)
+              clearLocalBookCaches()
+              if (props.refreshState) props.refreshState()
+              props.notify(r.favorited ? '已加入书架（网络收藏）' : '已取消收藏')
+            })
             .catch(function (e) { props.notify(String(e.message || e)) })
         }
 
@@ -838,7 +948,7 @@
           if (pullBusy) return
           doneHandledRef.current = false; setPullBusy(true); setPullMode('auto'); setPullMsg(''); setJobInfo(null)
           api('pullStart', { mode: 'auto', sourceId: sourceId, url: seed.url, id: bookId, title: title, author: author, intro: intro, category: (dd && dd.category) || '', status: (dd && dd.status) || '', cover: cover }).then(function (r) {
-            setJobId(r.jobId); setPullBusy(false); if (props.refreshState) props.refreshState()
+            setJobId(r.jobId); setPullBusy(false); clearLocalBookCaches(); if (props.refreshState) props.refreshState()
           }).catch(function (e) { setPullMode('error'); setPullMsg(String(e.message || e)); setPullBusy(false) })
         }
         function startAi() {
@@ -848,13 +958,14 @@
             setPullBusy(false)
             clearLocalBookCaches()
             if (props.refreshState) props.refreshState()
-            setPullMsg('已在新的任务会话中派发 AI 拉取任务，请到左侧会话列表查看该任务；完成后回到书架刷新即可看到新文件。')
+            setPullMsg('已在新的任务会话中派发 AI 拉取任务，请到左侧会话列表查看该任务；完成后书架会自动刷新并显示新文件。')
           }).catch(function (e) { setPullMode('error'); setPullMsg(String(e.message || e)); setPullBusy(false) })
         }
 
         var jobRunning = jobId && (!jobInfo || jobInfo.status === 'running' || jobInfo.status === 'queued')
         var jobDone = jobInfo && jobInfo.status === 'done'
         var jobError = jobInfo && jobInfo.status === 'error'
+        var jobCancelled = jobInfo && jobInfo.status === 'cancelled'
 
         return h('div', { className: 'lxq-nv-detail' },
           h('div', { className: 'lxq-nv-backline' }, h('button', { className: 'lxq-nv-btn ghost', type: 'button', onClick: props.onBack }, '‹ 返回')),
@@ -934,7 +1045,14 @@
           pullOpen ? h('div', { className: 'lxq-nv-modalroot', role: 'dialog', 'aria-modal': 'true', onMouseDown: function (e) { if (e.target === e.currentTarget && !jobRunning) resetPull() } },
             h('div', { className: 'lxq-nv-modal' },
               h('h2', null, '拉取《' + title + '》'),
-              (jobDone)
+              (jobCancelled)
+                ? h(React.Fragment, null,
+                    h('p', null, '拉取已取消：书已从书架移出，拉取任务已停止，相关缓存已清理。'),
+                    h('div', { className: 'lxq-nv-modalactions' },
+                      h('button', { className: 'lxq-nv-btn', type: 'button', onClick: resetPull }, '关闭')
+                    )
+                  )
+                : (jobDone)
                 ? h(React.Fragment, null,
                     h('p', null, '自动拉取完成：已保存《' + (jobInfo.result && jobInfo.result.title || title) + '.txt》到书库文件夹，共 ' + (jobInfo.result && jobInfo.result.chapters || 0) + ' 章' + (jobInfo.skipped ? '（跳过 ' + jobInfo.skipped + ' 个公告/非正文条目）' : '') + '。现在可以直接在书架看到并阅读它。'),
                     h('div', { className: 'lxq-nv-modalactions' },

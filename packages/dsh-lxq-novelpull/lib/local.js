@@ -76,6 +76,23 @@ export function findLocalCoverAbs(libraryPath, baseName) {
   return c ? path.join(coverDir(libraryPath), c.file) : ''
 }
 
+/** Delete every cached cover image in <library>/image whose base name matches (case-insensitive). Returns deleted file names. */
+export function deleteLocalCovers(libraryPath, baseName) {
+  const dir = coverDir(libraryPath)
+  const clean = String(baseName || '').trim().toLowerCase()
+  const deleted = []
+  if (!clean) return deleted
+  let names = []
+  try { names = fs.readdirSync(dir) } catch { return deleted }
+  for (const name of names) {
+    const ext = path.extname(name).slice(1).toLowerCase()
+    if (!LOCAL_COVER_EXTS.includes(ext)) continue
+    if (name.slice(0, name.length - ext.length - 1).toLowerCase() !== clean) continue
+    try { fs.unlinkSync(path.join(dir, name)); deleted.push(name) } catch { /* ignore */ }
+  }
+  return deleted
+}
+
 function walkTxt(root, out = [], depth = 0) {
   if (depth > 12) return out
   let ents
@@ -196,10 +213,9 @@ export function deleteLocalBook(libraryPath, relPath) {
   const root = normRoot(libraryPath)
   const abs = resolveRel(root, relPath)
   if (!fs.existsSync(abs)) throw new Error('文件不存在')
-  const cov = findLocalCoverAbs(root, path.basename(abs).replace(/\.txt$/i, ''))
   fs.unlinkSync(abs)
   invalidate(abs)
-  if (cov) { try { fs.unlinkSync(cov) } catch { /* cover delete is best effort */ } }
+  deleteLocalCovers(root, path.basename(abs).replace(/\.txt$/i, ''))
   return { deleted: true, relPath: toPosix(relPath) }
 }
 

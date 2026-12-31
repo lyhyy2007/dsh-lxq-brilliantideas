@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-stopallplugin",
-  "version": "1.4.10",
+  "version": "1.4.11",
   "description": "在「插件」页加一个「停用插件」按钮：一键停用全部第三方插件，并提示重启（6 秒倒计时，可取消）。",
   "icon": "./icon.svg",
   "type": "module",

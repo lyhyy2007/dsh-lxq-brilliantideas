@@ -14,7 +14,7 @@ import {
 import { ruleHome, ruleCategory, ruleRank, ruleSearch, ruleDetail, ruleCatalog, ruleChapter } from './lib/generic.js'
 import { probeSource } from './lib/probe.js'
 import { fetchBuffer } from './lib/fetch.js'
-import { scanLibrary, localToc, localChapter, renameLocalBook, deleteLocalBook, revealLocalBook, coverDir } from './lib/local.js'
+import { scanLibrary, localToc, localChapter, renameLocalBook, deleteLocalBook, revealLocalBook, coverDir, deleteLocalCovers } from './lib/local.js'
 import { buildPulledTxt, isStoryChapterTitle, safeFileName } from './lib/txt.js'
 
 const PLUGIN_ROOT = path.dirname(fileURLToPath(import.meta.url))
@@ -213,6 +213,7 @@ export function addFavoriteRecord(s, data) {
       intro: String(data.intro || ''), category: String(data.category || ''), status: String(data.status || ''),
       cover: String(data.cover || ''), addedAt: Date.now(), localRelPath: '',
       pulling: !!data.pulling, pullMode: String(data.pullMode || ''), pullingSince: Number(data.pullingSince) || 0,
+      aiSessionIds: [],
     }
     s.favorites.push(f)
   } else {
@@ -228,6 +229,8 @@ export function addFavoriteRecord(s, data) {
   if (data.pulling !== undefined) f.pulling = !!data.pulling
   if (data.pullMode !== undefined) f.pullMode = String(data.pullMode || '')
   if (data.pullingSince !== undefined) f.pullingSince = Number(data.pullingSince) || 0
+  if (data.aiSessionId && !Array.isArray(f.aiSessionIds)) f.aiSessionIds = []
+  if (data.aiSessionId && !f.aiSessionIds.includes(String(data.aiSessionId))) f.aiSessionIds.push(String(data.aiSessionId))
   return f
 }
 
@@ -294,6 +297,103 @@ async function createTaskSession(ctx, promptText) {
   return sessionId
 }
 
+/** Ask the session service to cancel the active agent turn of each given task session (best effort). */
+async function stopAiTaskSession(ctx, sessionIds) {
+  const sc = (() => { try { return ctx.get('sessionController') } catch { return undefined } })()
+  const out = []
+  for (const sid of (sessionIds || [])) {
+    if (!sid) continue
+    try {
+      if (sc && typeof sc.cancel === 'function') {
+        const r = await sc.cancel({ sessionId: sid })
+        out.push({ sessionId: sid, stopped: true, accepted: !!(r && r.accepted) })
+      } else {
+        out.push({ sessionId: sid, stopped: false, error: '会话服务不支持取消' })
+      }
+    } catch (e) {
+      out.push({ sessionId: sid, stopped: false, error: String(e && e.message || e) })
+    }
+  }
+  return out
+}
+
+/**
+ * Stop pulling a book and clean up after it: cancel auto job(s), try cancelling AI task sessions, remove its favorite
+ * record(s), delete cached cover image(s), and (for an AI pull) hide the predicted TXT so a late AI write never shows up.
+ */
+async function cancelPullingFor(ctx, opts) {
+  const o = opts || {}
+  const sourceId = String(o.sourceId || '')
+  const url = String(o.url || '')
+  const rel = String(o.relPath || '')
+  const state = loadState()
+  const lib = state.libraryPath || ''
+  const matchFav = (f) => {
+    if (url && f.url === url && (!sourceId || f.sourceId === sourceId)) return true
+    if (rel && f.localRelPath === rel) return true
+    return false
+  }
+  const favs = state.favorites.filter(matchFav)
+  const baseNames = new Set()
+  const aiSessions = new Set()
+  if (o.title) baseNames.add(String(o.title))
+  if (o.baseName) baseNames.add(String(o.baseName))
+  for (const f of favs) {
+    if (f.localRelPath) baseNames.add(String(f.localRelPath).replace(/\.txt$/i, ''))
+    if (f.title) baseNames.add(String(f.title))
+    for (const sid of (f.aiSessionIds || [])) if (sid) aiSessions.add(String(sid))
+  }
+  const cancelledJobs = []
+  for (const j of jobs.values()) {
+    const match = (url && j.bookUrl === url && (!sourceId || j.sourceId === sourceId)) || (rel && j.localRelPath === rel)
+    if (!match) continue
+    if (j.localRelPath) baseNames.add(String(j.localRelPath).replace(/\.txt$/i, ''))
+    if (j.title) baseNames.add(String(j.title))
+    if (j.status === 'running' || j.status === 'queued') {
+      j.cancelRequested = true
+      j.cancelled = true
+      j.status = 'cancelled'
+      j.phase = 'cancelled'
+      j.error = '已取消拉取'
+      j.updatedAt = Date.now()
+      j.finishedAt = Date.now()
+      cancelledJobs.push(j.jobId)
+    }
+  }
+  // An AI pull that is removed from the shelf hides its predicted TXT; pulling again un-hides it.
+  const aiHiddenRels = []
+  for (const f of favs) {
+    if (f.pullMode === 'ai' && f.localRelPath) aiHiddenRels.push(String(f.localRelPath))
+  }
+  let favoritesRemoved = 0
+  try {
+    updateState((s) => {
+      const before = s.favorites.length
+      s.favorites = s.favorites.filter((f) => !matchFav(f))
+      favoritesRemoved = before - s.favorites.length
+      for (const r of aiHiddenRels) if (!s.ignored.includes(r)) s.ignored.push(r)
+      return s
+    })
+  } catch { /* ignore */ }
+  const deletedCovers = []
+  if (lib) {
+    for (const base of baseNames) {
+      try { for (const n of deleteLocalCovers(lib, base)) deletedCovers.push(n) } catch { /* ignore */ }
+    }
+  }
+  const aiSessionsStopped = await stopAiTaskSession(ctx, [...aiSessions])
+  // Wait briefly for in-flight cover downloads of cancelled auto jobs, then delete anything they wrote later.
+  for (const id of cancelledJobs) {
+    const j = jobs.get(id)
+    if (!j || !j.coverTask) continue
+    try { await Promise.race([Promise.resolve(j.coverTask).catch(() => ''), new Promise((r) => setTimeout(r, 2500))]) } catch { /* ignore */ }
+    if (lib) {
+      for (const base of baseNames) { try { deleteLocalCovers(lib, base) } catch { /* ignore */ } }
+    }
+  }
+  return { favoritesRemoved, cancelledJobs, aiSessionsStopped, deletedCovers, aiHiddenRels }
+}
+
 function ruleSummaryForPrompt(rule) {
   try { return JSON.stringify(rule) } catch { return '（规则无法序列化）' }
 }
@@ -337,14 +437,24 @@ function aiSourcePrompt(name, siteUrl, pendingFile, pendingToken) {
 // ───────────────────────── auto pull job ─────────────────────────
 
 async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
+  const ensureLive = () => {
+    if (job.cancelRequested || job.cancelled) {
+      const err = new Error('已取消拉取')
+      err.cancelled = true
+      throw err
+    }
+  }
   try {
     job.status = 'running'
     job.phase = 'detail'
     job.updatedAt = Date.now()
+    ensureLive()
     const a = adapter(src)
     const detail = await a.detail(bookUrl)
+    ensureLive()
     job.title = detail.title || ''
     const fileName0 = safeFileName(detail.title || job.title || '未命名') + '.txt'
+    job.localRelPath = fileName0
     // Cover download normally starts in pullStart the moment the user clicks pull; fall back here if it was not started.
     if (!job.coverTask) {
       let ref0 = ''
@@ -353,7 +463,9 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
     }
     job.phase = 'catalog'
     job.updatedAt = Date.now()
+    ensureLive()
     const catalog = await a.catalog(bookUrl)
+    ensureLive()
     job.total = catalog.length
     const kept = catalog.filter((c) => isStoryChapterTitle(c.title))
     if (!kept.length) throw new Error('目录中没有可识别的正文章节')
@@ -364,8 +476,10 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
     job.updatedAt = Date.now()
     const chapters = []
     for (let i = 0; i < kept.length; i++) {
+      ensureLive()
       let lastErr = null, got = null
       for (let attempt = 0; attempt < 4 && !got; attempt++) {
+        ensureLive()
         try {
           const raw = await a.chapter(kept[i].url)
           const paras = (raw.paragraphs || []).filter(Boolean)
@@ -382,10 +496,13 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
       job.currentTitle = kept[i].title
       job.updatedAt = Date.now()
       // Gentle pacing: wcshuba starts answering HTTP 429 after a burst; ~1.5-2.4s between chapters is safe.
+      if (i < kept.length - 1) ensureLive()
       await sleep(1500 + Math.floor(Math.random() * 900))
+      ensureLive()
     }
     job.phase = 'writing'
     job.updatedAt = Date.now()
+    ensureLive()
     const latest = detail.latestChapter || (catalog.length ? catalog[catalog.length - 1].title : '')
     const built = buildPulledTxt({
       title: detail.title || job.title || '未命名',
@@ -403,11 +520,15 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
     const target = path.resolve(dir, fileName)
     if (path.dirname(target) !== dir) throw new Error('文件名不合法')
     const tmp = target + '.tmp-' + job.jobId
+    ensureLive()
+    job.targetExisted = fs.existsSync(target)
     fs.writeFileSync(tmp, built.buffer)
     try { fs.renameSync(tmp, target) } catch (e) {
       try { fs.unlinkSync(target) } catch { /* ignore */ }
       fs.renameSync(tmp, target)
     }
+    job.wroteTarget = true
+    ensureLive()
     // Cache the network cover into <library>/image/<书名>.<ext> (best effort; failure leaves the vertical title cover).
     job.phase = 'cover'
     job.updatedAt = Date.now()
@@ -421,6 +542,7 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
       } catch { savedCover = '' }
     }
     // Unhide the file if needed, and auto-favorite the network book merged into this local TXT entry.
+    ensureLive()
     try {
       updateState((s) => {
         if (Array.isArray(s.ignored) && s.ignored.includes(fileName)) s.ignored = s.ignored.filter((x) => x !== fileName)
@@ -438,15 +560,48 @@ async function runAutoPull(ctx, src, bookUrl, libraryPath, job) {
       skipped: job.skipped, bytes: built.buffer.length, author: detail.author || '',
       path: target, cover: savedCover, coverRef: savedCover ? ('local:' + savedCover) : '',
     }
+    ensureLive()
     job.status = 'done'
     job.phase = 'done'
     job.updatedAt = Date.now()
     job.finishedAt = Date.now()
   } catch (e) {
-    job.status = 'error'
-    job.error = String(e && e.message || e)
+    const wasCancelled = !!(job.cancelRequested || job.cancelled || (e && e.cancelled))
+    if (wasCancelled) {
+      job.status = 'cancelled'
+      job.error = '已取消拉取'
+    } else {
+      job.status = 'error'
+      job.error = String(e && e.message || e)
+    }
+    job.phase = job.status
     job.updatedAt = Date.now()
     job.finishedAt = Date.now()
+    if (wasCancelled) {
+      // Clean up anything this job already wrote (partial temp file, TXT, cached cover) once background work settles.
+      try {
+        if (job.localRelPath) {
+          const target = path.resolve(String(libraryPath), job.localRelPath)
+          try { fs.unlinkSync(target + '.tmp-' + job.jobId) } catch { /* ignore */ }
+          if (job.wroteTarget && !job.targetExisted) { try { fs.unlinkSync(target) } catch { /* ignore */ } }
+        }
+      } catch { /* ignore */ }
+      try { if (job.coverTask) await job.coverTask } catch { /* ignore */ }
+      try {
+        const bases = new Set()
+        if (job.localRelPath) bases.add(String(job.localRelPath).replace(/\.txt$/i, ''))
+        if (job.title) bases.add(String(job.title))
+        for (const base of bases) deleteLocalCovers(libraryPath, base)
+      } catch { /* ignore */ }
+      // In case the favorite was re-created right as the job finished, make sure the removal sticks.
+      try {
+        updateState((s) => {
+          s.favorites = s.favorites.filter((f) => !(f.sourceId === src.sourceId && f.url === bookUrl))
+          return s
+        })
+      } catch { /* ignore */ }
+      return
+    }
     try {
       updateState((s) => {
         const f = s.favorites.find((x) => x.sourceId === src.sourceId && x.url === bookUrl)
@@ -647,6 +802,15 @@ function makeHandlers(ctx) {
       const sourceId = String(b.sourceId || 'wcshuba')
       const url = String(b.url || '')
       if (!url || !b.title) return { ok: false, error: '缺少书籍信息' }
+      const st0 = loadState()
+      const existing = st0.favorites.find((f) => f.sourceId === sourceId && f.url === url)
+      const running = [...jobs.values()].some((j) => j.bookUrl === url && (j.status === 'running' || j.status === 'queued'))
+      if ((existing && existing.pulling) || running) {
+        // Un-favoriting a book that is being pulled stops the pull and cleans up its cache.
+        const cancel = await cancelPullingFor(ctx, { sourceId, url, title: existing && existing.title || b.title })
+        const st = loadState()
+        return { ok: true, favorited: false, favorites: st.favorites, cancel }
+      }
       let favorited = false
       updateState((s) => {
         const idx = s.favorites.findIndex((f) => f.sourceId === sourceId && f.url === url)
@@ -758,19 +922,28 @@ function makeHandlers(ctx) {
       const state = loadState()
       const rel = String(body.relPath || '')
       if (!rel) return { ok: false, error: '缺少文件路径' }
+      const base = rel.split('/').pop().replace(/\.txt$/i, '')
+      const running = [...jobs.values()].some((j) => j.localRelPath === rel && (j.status === 'running' || j.status === 'queued'))
+      const pullingFav = state.favorites.some((f) => f.localRelPath === rel && f.pulling)
+      let cancel = null
+      if (running || pullingFav) cancel = await cancelPullingFor(ctx, { relPath: rel, baseName: base })
       updateState((s) => {
         if (!s.ignored.includes(rel)) s.ignored.push(rel)
         // Removing a shelf entry also drops the favorite merged into this local TXT (otherwise it would reappear as 网络).
         s.favorites = s.favorites.filter((f) => f.localRelPath !== rel)
         return s
       })
-      return { ok: true }
+      return { ok: true, ...(cancel || {}) }
     },
 
     async libraryDelete(body) {
       const state = loadState()
       if (!state.libraryPath) return { ok: false, error: '尚未指定书库文件夹' }
       const rel = String(body.relPath || '')
+      const base = rel.split('/').pop().replace(/\.txt$/i, '')
+      const running = [...jobs.values()].some((j) => j.localRelPath === rel && (j.status === 'running' || j.status === 'queued'))
+      const pullingFav = state.favorites.some((f) => f.localRelPath === rel && f.pulling)
+      if (running || pullingFav) await cancelPullingFor(ctx, { relPath: rel, baseName: base })
       const r = deleteLocalBook(state.libraryPath, rel)
       updateState((s) => {
         s.ignored = s.ignored.filter((x) => x !== rel)
@@ -818,9 +991,18 @@ function makeHandlers(ctx) {
       const now = Date.now()
       if (body.mode === 'ai') {
         const predictedName0 = safeFileName(String(body.title || '未命名')) + '.txt'
+        // stillWanted: the favorite still exists. Removing it (shelf remove / cancel favorite) aborts the AI pull.
+        const stillWanted = () => {
+          try { return loadState().favorites.some((f) => f.sourceId === src.sourceId && f.url === bookUrl) } catch { return true }
+        }
+        const hideRel = (relName) => {
+          if (!relName) return
+          try { updateState((s) => { if (!s.ignored.includes(relName)) s.ignored.push(relName); return s }) } catch { /* ignore */ }
+        }
         // The moment pull is clicked: favorite + pulling placeholder + start cover download.
         try {
           updateState((s) => {
+            if (Array.isArray(s.ignored)) s.ignored = s.ignored.filter((x) => x !== predictedName0)
             addFavoriteRecord(s, {
               sourceId: src.sourceId, url: bookUrl, id: body.id || '', title: String(body.title || predictedName0.replace(/\.txt$/i, '')),
               author: body.author || '', intro: body.intro || '', category: body.category || '', status: body.status || '',
@@ -832,6 +1014,11 @@ function makeHandlers(ctx) {
         if (body.cover && /^https?:\/\//i.test(String(body.cover))) saveLocalCover(lib, predictedName0.replace(/\.txt$/i, ''), body.cover, referer).catch(() => {})
         let detail = null
         try { detail = await adapter(src).detail(bookUrl) } catch (e) { detail = null }
+        if (!stillWanted()) {
+          hideRel(predictedName0)
+          try { deleteLocalCovers(lib, predictedName0.replace(/\.txt$/i, '')) } catch { /* ignore */ }
+          return { ok: false, error: '已取消拉取' }
+        }
         const d = detail || {}
         const meta = {
           title: d.title || body.title || '', author: d.author || body.author || '', intro: d.intro || body.intro || '',
@@ -842,6 +1029,7 @@ function makeHandlers(ctx) {
         // Update the favorite with full details from the detail page (same source/url key).
         try {
           updateState((s) => {
+            if (Array.isArray(s.ignored)) s.ignored = s.ignored.filter((x) => x !== predictedName0 && x !== predictedName)
             addFavoriteRecord(s, {
               sourceId: src.sourceId, url: bookUrl, id: meta.id, title: meta.title || predictedName.replace(/\.txt$/i, ''),
               author: meta.author, intro: meta.intro, category: meta.category, status: meta.status, cover: meta.cover,
@@ -852,7 +1040,38 @@ function makeHandlers(ctx) {
         } catch { /* ignore */ }
         if (meta.cover && (meta.cover !== body.cover || predictedName !== predictedName0)) saveLocalCover(lib, predictedName.replace(/\.txt$/i, ''), meta.cover, referer).catch(() => {})
         const prompt = aiPullPrompt(src, meta, bookUrl, lib, { title: meta.title || '' })
-        const sessionId = await createTaskSession(ctx, prompt)
+        let sessionId = ''
+        try {
+          sessionId = await createTaskSession(ctx, prompt)
+        } catch (e) {
+          try {
+            updateState((s) => {
+              const f = s.favorites.find((x) => x.sourceId === src.sourceId && x.url === bookUrl)
+              if (f && f.pullMode === 'ai') { f.pulling = false; f.pullMode = ''; f.pullingSince = 0 }
+              return s
+            })
+          } catch { /* ignore */ }
+          throw e
+        }
+        if (!stillWanted()) {
+          await stopAiTaskSession(ctx, [sessionId])
+          hideRel(predictedName0)
+          hideRel(predictedName)
+          try { deleteLocalCovers(lib, predictedName0.replace(/\.txt$/i, '')); deleteLocalCovers(lib, predictedName.replace(/\.txt$/i, '')) } catch { /* ignore */ }
+          return { ok: false, error: '已取消拉取' }
+        }
+        if (sessionId) {
+          try {
+            updateState((s) => {
+              const f = s.favorites.find((x) => x.sourceId === src.sourceId && x.url === bookUrl)
+              if (f) {
+                if (!Array.isArray(f.aiSessionIds)) f.aiSessionIds = []
+                if (!f.aiSessionIds.includes(String(sessionId))) f.aiSessionIds.push(String(sessionId))
+              }
+              return s
+            })
+          } catch { /* ignore */ }
+        }
         return { ok: true, mode: 'ai', sessionId, localRelPath: predictedName }
       }
       // auto mode: avoid launching the same book twice concurrently
@@ -863,6 +1082,7 @@ function makeHandlers(ctx) {
       // The moment pull is clicked: favorite the book (merged to the predicted local TXT) + start cover download.
       try {
         updateState((s) => {
+          if (Array.isArray(s.ignored)) s.ignored = s.ignored.filter((x) => x !== predictedName)
           addFavoriteRecord(s, {
             sourceId: src.sourceId, url: bookUrl, id: body.id || '', title: String(body.title || predictedName.replace(/\.txt$/i, '')),
             author: body.author || '', intro: body.intro || '', category: body.category || '', status: body.status || '',
@@ -874,7 +1094,7 @@ function makeHandlers(ctx) {
       const jobId = newId('pull')
       const job = {
         jobId, status: 'queued', phase: 'queued', title: body.title || '', sourceId: src.sourceId, bookUrl,
-        libraryPath: lib, current: 0, total: 0, kept: 0, skipped: 0, currentTitle: '',
+        libraryPath: lib, localRelPath: predictedName, current: 0, total: 0, kept: 0, skipped: 0, currentTitle: '',
         createdAt: Date.now(), updatedAt: Date.now(),
       }
       if (body.cover && /^https?:\/\//i.test(String(body.cover))) {
@@ -888,14 +1108,24 @@ function makeHandlers(ctx) {
       const job = jobs.get(String(body.jobId || ''))
       if (!job) return { ok: false, error: '任务不存在或已过期' }
       return {
-        ok: true, jobId: job.jobId, status: job.status, phase: job.phase, title: job.title,
+        ok: true, jobId: job.jobId, status: job.status, phase: job.phase, title: job.title, localRelPath: job.localRelPath || '',
         current: job.current, total: job.total, kept: job.kept, skipped: job.skipped, currentTitle: job.currentTitle,
         error: job.error || '', result: job.result || null,
       }
     },
 
+    async pullCancel(body) {
+      const b = body.book || body
+      const sourceId = String(b.sourceId || '')
+      const url = String(b.url || '')
+      const rel = String(b.relPath || '')
+      if (!url && !rel) return { ok: false, error: '缺少书籍信息' }
+      const cancel = await cancelPullingFor(ctx, { sourceId, url, relPath: rel, title: b.title || '' })
+      return { ok: true, ...cancel }
+    },
+
     async pullJobs() {
-      return { ok: true, jobs: [...jobs.values()].map((j) => ({ jobId: j.jobId, status: j.status, phase: j.phase, title: j.title, bookUrl: j.bookUrl, sourceId: j.sourceId, current: j.current, total: j.total, kept: j.kept, skipped: j.skipped, currentTitle: j.currentTitle, error: j.error || '', result: j.result || null })) }
+      return { ok: true, jobs: [...jobs.values()].map((j) => ({ jobId: j.jobId, status: j.status, phase: j.phase, title: j.title, bookUrl: j.bookUrl, sourceId: j.sourceId, localRelPath: j.localRelPath || '', current: j.current, total: j.total, kept: j.kept, skipped: j.skipped, currentTitle: j.currentTitle, error: j.error || '', result: j.result || null })) }
     },
   }
 }
@@ -905,7 +1135,7 @@ const ROUTE_NAMES = [
   'sourceProbe', 'sourceSave', 'sourceDelete', 'sourceActivate', 'sourceAi', 'sourcePending',
   'favoriteToggle', 'favoriteRename', 'progressSet', 'settingsSave',
   'libraryScan', 'libraryClear', 'libraryToc', 'libraryChapter', 'libraryRemove', 'libraryDelete',
-  'libraryRename', 'libraryReveal', 'pullStart', 'pullStatus', 'pullJobs',
+  'libraryRename', 'libraryReveal', 'pullStart', 'pullStatus', 'pullJobs', 'pullCancel',
 ]
 
 // ───────────────────────── plugin entry ─────────────────────────
