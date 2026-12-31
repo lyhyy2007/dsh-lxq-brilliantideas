@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-askimage",
-  "version": "1.4.11",
+  "version": "1.4.14",
   "type": "module",
   "description": "Adds ask_user_question_image: show images inside the question card (screenshots, error dialogs, design drafts, charts, blurry photos, approval previews, captchas) and get a structured answer. Supports GFM Markdown detail, options, multi-select, and multiple questions.",
   "exports": {

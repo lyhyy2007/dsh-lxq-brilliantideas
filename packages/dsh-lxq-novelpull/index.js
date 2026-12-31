@@ -293,7 +293,7 @@ async function createTaskSession(ctx, promptText) {
     requestId, sessionId, mode: 'queue',
     content: [{ type: 'text', text: promptText }],
     clientTimeZone: 'Asia/Shanghai',
-  }, { kind: 'user', rpcId: requestId })
+  }, new AbortController().signal)
   return sessionId
 }
 
@@ -422,16 +422,35 @@ function aiPullPrompt(src, detail, bookUrl, libraryPath, extra) {
   return lines.join('\n')
 }
 
-function aiSourcePrompt(name, siteUrl, pendingFile, pendingToken) {
-  return [
+function aiSourcePrompt(name, siteUrl, pendingFile, pendingToken, opts) {
+  const o = opts || {}
+  const lines = [
     '请使用技能 `lxq-novelpull-source-analyze`（大肥鱼的小说库 · 书源规则分析）分析一个小说站点并生成书源规则。',
     '',
     '- 站点名称：' + (name || '（未填写）'),
     '- 站点网址：' + siteUrl,
     '- 规则文件必须写入：`' + pendingFile + '`（UTF-8、无 BOM 的纯 JSON）',
     '',
-    '请按技能里的 DSL 观察站点（首页/搜索/分类/排行/详情/目录/正文）并生成规则，写入上面的 pending 文件；写入后插件会自动读取并让用户预览确认。不要修改其他文件。若站点结构不支持（JS 渲染、正文加密、验证码等），把 {"unsupported":true,"reason":"..."} 写入该文件并说明原因。',
-  ].join('\n')
+  ]
+  if (o.existingRule && typeof o.existingRule === 'object') {
+    lines.push('这是用户要求完善的现有规则（可能来自自动探测，可能不完整或部分选择器失效）：')
+    lines.push('```json')
+    lines.push(JSON.stringify(o.existingRule, null, 2))
+    lines.push('```')
+    lines.push('')
+    lines.push('请在真实页面上逐项验证现有规则，并在此基础上生成一份更完整、可靠的新规则（格式与能力参考内置书源「无错书吧」）：')
+    lines.push('- 保留经过验证、确实正确的部分；修正失效或抓不到内容的选择器。')
+    lines.push('- 内置「无错书吧」具备的能力：书城首页（推荐/分类/排行/最新入库）、搜索书名与作者、书籍详情（书名/作者/简介/分类/状态/封面/最新章节）、完整章节目录、章节正文。自定义书源规则应尽量提供同等能力，按下面的字段格式填写。')
+    lines.push('- 补全缺失或为空的字段：search.url（搜索）、categories（分类）、ranks（排行）、list（title/link/cover/author/intro/category/status/nextPage）、detail（title/cover/author/intro/status/category/catalogLink）、catalog（item/title/link/nextPage）、chapter（title/content）。')
+    lines.push('- 重点确认：列表卡片、详情页、目录、正文四类页面都能正确解析；封面用 cover 字段；列表/目录有分页时填写 nextPage。')
+    lines.push('- 站点确实没有的功能（例如没有搜索、没有分页、没有封面）保持为空/null，并在最终答复里说明，不要编造选择器。')
+    lines.push('')
+    lines.push('把完善后的完整规则写入上面的规则文件（覆盖原有内容）。完成后简述验证结果与仍无法补全的字段。')
+  } else {
+    lines.push('请按技能里的 DSL 观察站点（首页/搜索/分类/排行/详情/目录/正文）并生成规则，写入上面的 pending 文件；写入后插件会自动读取并让用户预览确认。不要修改其他文件。若站点结构不支持（JS 渲染、正文加密、验证码等），把 {"unsupported":true,"reason":"..."} 写入该文件并说明原因。')
+    lines.push('格式与能力参考内置书源「无错书吧」：书城首页（推荐/分类/排行/最新入库）、搜索书名与作者、书籍详情（书名/作者/简介/分类/状态/封面/最新章节）、完整章节目录、章节正文。生成的规则要尽量完整：search.url（搜索）、categories（分类）、ranks（排行）、list（含 cover/author/intro/category/status/nextPage）、detail（含 cover/author/intro/catalogLink）、catalog（含 nextPage）、chapter 都要尝试填写；站点确实没有的留空并在答复中说明。')
+  }
+  return lines.join('\n')
 }
 
 // ───────────────────────── auto pull job ─────────────────────────
@@ -662,6 +681,134 @@ function normalizeRule(rule, fallbackName) {
   return out
 }
 
+// ───────────────────────── AI 规则自动导入书源 ─────────────────────────
+
+const SOURCE_IMPORT_TIMEOUT_MS = 30 * 60 * 1000
+const SOURCE_IMPORT_INTERVAL_MS = 2000
+const sourceImportTimers = new Map()
+const sourceImportBadSince = new Map()
+
+function sourceImportTerminal(status) {
+  return status === 'imported' || status === 'invalid' || status === 'unsupported' || status === 'expired'
+}
+
+function markSourcePending(token, patch) {
+  try {
+    updateState((s) => {
+      const p = s.pending.find((x) => x.token === token)
+      if (p && p.status !== 'imported') Object.assign(p, patch)
+      return s
+    })
+  } catch { /* ignore */ }
+}
+
+/**
+ * Try to import the rule that the AI wrote for a pending source task.
+ * A complete, valid rule is imported right away: a new source is created and activated; an edit task updates the
+ * existing source in place. Returns { status: 'waiting'|'imported'|'invalid'|'unsupported'|'expired'|'missing', ... }.
+ */
+export function tryImportSourceTask(token) {
+  const tk = String(token || '')
+  const state = loadState()
+  const item = state.pending.find((p) => p.token === tk)
+  if (!item) return { status: 'missing', error: '待确认任务不存在或已过期' }
+  if (item.status === 'imported') return { status: 'imported', sourceId: item.sourceId || '', name: item.name || '', updated: !!item.updated }
+  if (item.status === 'invalid' || item.status === 'unsupported' || item.status === 'expired') {
+    return { status: item.status, error: item.error || '', reason: item.error || '' }
+  }
+  const age = Date.now() - (Number(item.createdAt) || 0)
+  if (age > SOURCE_IMPORT_TIMEOUT_MS) {
+    const error = 'AI 分析超时（超过 30 分钟未生成有效规则）'
+    markSourcePending(tk, { status: 'expired', error })
+    return { status: 'expired', error }
+  }
+  let raw = ''
+  try { if (fs.existsSync(item.file)) raw = fs.readFileSync(item.file, 'utf8').replace(/^\ufeff/, '') } catch { raw = '' }
+  if (!raw.trim()) return { status: 'waiting' }
+  let rule
+  try { rule = JSON.parse(raw) } catch (e) {
+    // The AI may still be writing the file: wait a few seconds of stable invalid content before rejecting it.
+    const bad = sourceImportBadSince.get(tk)
+    if (!bad || bad.raw !== raw) { sourceImportBadSince.set(tk, { raw, since: Date.now() }); return { status: 'waiting' } }
+    if (Date.now() - bad.since < 4000) return { status: 'waiting' }
+    const error = '规则文件不是合法 JSON'
+    markSourcePending(tk, { status: 'invalid', error })
+    return { status: 'invalid', error }
+  }
+  sourceImportBadSince.delete(tk)
+  if (rule && rule.unsupported === true) {
+    const reason = String(rule.reason || '该站点暂不支持自动规则')
+    markSourcePending(tk, { status: 'unsupported', error: reason })
+    return { status: 'unsupported', error: reason, reason }
+  }
+  const verr = validateRule(rule)
+  if (verr) {
+    const error = '规则不合法：' + verr
+    markSourcePending(tk, { status: 'invalid', error })
+    return { status: 'invalid', error }
+  }
+  const normalized = normalizeRule(rule, item.name)
+  if (String(item.name || '').trim()) normalized.name = String(item.name).trim().slice(0, 40)
+  let result = null
+  updateState((s) => {
+    const p = s.pending.find((x) => x.token === tk)
+    if (p && p.status === 'imported') { result = { status: 'imported', sourceId: p.sourceId || '', name: p.name || '', updated: !!p.updated }; return s }
+    const target = p && p.sourceId ? s.sources.find((x) => x.id === p.sourceId) : null
+    let updated = false
+    let saved
+    if (target) {
+      target.name = normalized.name
+      target.url = String(item.url || normalized.baseUrl || target.url || '').trim() || normalized.baseUrl
+      target.rule = normalized
+      target.updatedAt = Date.now()
+      updated = true
+      saved = target
+    } else {
+      const id = newId('custom')
+      saved = { id, name: normalized.name, url: String(item.url || normalized.baseUrl).trim() || normalized.baseUrl, rule: normalized, createdAt: new Date().toISOString() }
+      s.sources.push(saved)
+      s.activeSourceId = id
+    }
+    if (p) { p.status = 'imported'; p.sourceId = saved.id; p.name = saved.name; p.updated = updated; p.finishedAt = Date.now(); delete p.error }
+    result = { status: 'imported', sourceId: saved.id, name: saved.name, updated }
+    return s
+  })
+  return result || { status: 'waiting' }
+}
+
+function ensureSourceImportWatch(token) {
+  const tk = String(token || '')
+  if (!tk || sourceImportTimers.has(tk)) return
+  const timer = setInterval(() => {
+    let res = null
+    try { res = tryImportSourceTask(tk) } catch (e) { res = null }
+    if (res && res.status && res.status !== 'waiting') {
+      clearInterval(timer)
+      sourceImportTimers.delete(tk)
+      sourceImportBadSince.delete(tk)
+    }
+  }, SOURCE_IMPORT_INTERVAL_MS)
+  try { if (timer && typeof timer.unref === 'function') timer.unref() } catch { /* ignore */ }
+  sourceImportTimers.set(tk, timer)
+}
+
+/** On plugin load: import AI-written rule files that are already complete (e.g. written while the plugin was idle). */
+function resumeSourceImports() {
+  try {
+    const st = loadState()
+    for (const p of st.pending || []) {
+      if (!p || !p.file) continue
+      if (p.status && sourceImportTerminal(p.status)) continue
+      let raw = ''
+      try { if (fs.existsSync(p.file)) raw = fs.readFileSync(p.file, 'utf8').replace(/^\ufeff/, '').trim() } catch { raw = '' }
+      if (!raw) continue
+      let res = null
+      try { res = tryImportSourceTask(p.token) } catch (e) { res = null }
+      if (res && res.status === 'waiting') ensureSourceImportWatch(p.token)
+    }
+  } catch { /* ignore */ }
+}
+
 // ───────────────────────── route handlers ─────────────────────────
 
 function makeHandlers(ctx) {
@@ -729,6 +876,25 @@ function makeHandlers(ctx) {
       const err = validateRule(rule)
       if (err) return { ok: false, error: '规则不合法：' + err }
       const normalized = normalizeRule(rule, body.name)
+      if (String(body.name || '').trim()) normalized.name = String(body.name).trim().slice(0, 40)
+      const editId = String(body.id || '').trim()
+      if (editId) {
+        if (editId === 'wcshuba') return { ok: false, error: '内置书源不可编辑' }
+        const st0 = loadState()
+        if (!st0.sources.some((x) => x.id === editId)) return { ok: false, error: '书源不存在' }
+        let saved = null
+        updateState((s) => {
+          const cur = s.sources.find((x) => x.id === editId)
+          if (!cur) return s
+          cur.name = normalized.name
+          cur.url = String(body.url || normalized.baseUrl || cur.url || '').trim() || normalized.baseUrl
+          cur.rule = normalized
+          cur.updatedAt = Date.now()
+          saved = cur
+          return s
+        })
+        return { ok: true, source: saved, updated: true, activeSourceId: loadState().activeSourceId }
+      }
       const id = newId('custom')
       const saved = {
         id, name: normalized.name, url: String(body.url || normalized.baseUrl), rule: normalized,
@@ -763,20 +929,42 @@ function makeHandlers(ctx) {
     },
 
     async sourceAi(body) {
-      const name = String(body.name || '').trim().slice(0, 40)
-      let siteUrl = String(body.url || '').trim()
+      const state0 = loadState()
+      const sourceId = String(body.sourceId || '').trim()
+      let editSrc = null
+      if (sourceId) {
+        editSrc = state0.sources.find((x) => x.id === sourceId) || null
+        if (!editSrc) return { ok: false, error: '要编辑的书源不存在' }
+      }
+      const name = String(body.name || (editSrc && editSrc.name) || '').trim().slice(0, 40)
+      let siteUrl = String(body.url || (editSrc && (editSrc.url || (editSrc.rule && editSrc.rule.baseUrl))) || '').trim()
       if (!siteUrl) return { ok: false, error: '请填写站点网址' }
       if (!/^https?:\/\//i.test(siteUrl)) siteUrl = 'https://' + siteUrl
       try { const u = new URL(siteUrl); if (!/^https?:$/.test(u.protocol)) throw new Error('bad') } catch { return { ok: false, error: '站点网址不合法' } }
+      let existingRule = null
+      if (body.existingRule && typeof body.existingRule === 'object' && !Array.isArray(body.existingRule)) {
+        try { existingRule = JSON.parse(JSON.stringify(body.existingRule)) } catch { existingRule = null }
+      }
+      if (!existingRule && editSrc && editSrc.rule) existingRule = JSON.parse(JSON.stringify(editSrc.rule))
       const token = newToken()
       const file = path.join(pendingDir(), 'source-' + token + '.json')
       updateState((s) => {
-        s.pending.push({ token, name, url: siteUrl, file, createdAt: Date.now() })
+        s.pending = s.pending.filter((p) => !((!p.status || p.status === 'waiting') && Date.now() - (Number(p.createdAt) || 0) > SOURCE_IMPORT_TIMEOUT_MS))
+        s.pending.push({ token, name, url: siteUrl, file, sourceId: editSrc ? editSrc.id : '', mode: existingRule ? 'refine' : 'new', status: 'waiting', createdAt: Date.now() })
         if (s.pending.length > 50) s.pending = s.pending.slice(-50)
         return s
       })
-      const prompt = aiSourcePrompt(name, siteUrl, file, token)
-      const sessionId = await createTaskSession(ctx, prompt)
+      const prompt = aiSourcePrompt(name, siteUrl, file, token, { existingRule })
+      let sessionId
+      try {
+        sessionId = await createTaskSession(ctx, prompt)
+      } catch (e) {
+        // 会话创建失败：回滚刚写入的待确认项，避免 pending 列表堆积无效记录。
+        try { updateState((s) => { s.pending = s.pending.filter((x) => x.token !== token); return s }) } catch { /* ignore */ }
+        try { if (fs.existsSync(file)) fs.unlinkSync(file) } catch { /* ignore */ }
+        throw e
+      }
+      ensureSourceImportWatch(token)
       return { ok: true, sessionId, token, pendingFile: file }
     },
 
@@ -785,16 +973,10 @@ function makeHandlers(ctx) {
       const state = loadState()
       const item = state.pending.find((p) => p.token === token)
       if (!item) return { ok: false, error: '待确认任务不存在或已过期' }
-      if (!fs.existsSync(item.file)) return { ok: true, status: 'waiting' }
-      let raw
-      try { raw = fs.readFileSync(item.file, 'utf8').replace(/^\ufeff/, '') } catch (e) { return { ok: true, status: 'waiting' } }
-      if (!raw.trim()) return { ok: true, status: 'waiting' }
-      let rule
-      try { rule = JSON.parse(raw) } catch { return { ok: true, status: 'invalid', error: '规则文件不是合法 JSON' } }
-      if (rule && rule.unsupported === true) return { ok: true, status: 'unsupported', reason: String(rule.reason || '该站点暂不支持') }
-      const err = validateRule(rule)
-      if (err) return { ok: true, status: 'invalid', rule, error: '规则不合法：' + err }
-      return { ok: true, status: 'ready', rule, name: item.name, url: item.url }
+      const res = tryImportSourceTask(token)
+      if (res.status === 'imported') return { ok: true, status: 'imported', token, sourceId: res.sourceId || '', name: res.name || '', updated: !!res.updated }
+      if (res.status === 'waiting') return { ok: true, status: 'waiting', token, name: item.name || '', url: item.url || '', sourceId: item.sourceId || '', mode: item.mode || 'new' }
+      return { ok: true, status: res.status || 'error', token, error: res.error || res.reason || '未知错误', reason: res.reason || res.error || '' }
     },
 
     async favoriteToggle(body) {
@@ -1141,6 +1323,8 @@ const ROUTE_NAMES = [
 // ───────────────────────── plugin entry ─────────────────────────
 
 export function apply(ctx, config = {}) {
+  // 插件加载时自动导入 AI 已经写好、尚未导入的规则文件（例如在对话中写好、插件尚未取回的规则）。
+  try { resumeSourceImports() } catch { /* ignore */ }
   // Register the plugin-owned skills.
   ctx.inject(['skills'], (sctx) => {
     for (const def of SKILL_DEFS) {

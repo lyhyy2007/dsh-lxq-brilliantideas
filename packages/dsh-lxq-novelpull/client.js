@@ -26,7 +26,8 @@
       // ── page-session memory: API cache + remembered page state ──────────────
       // Lives only in this page's JS memory: leaving the library (switching the main panel) and
       // coming back keeps the same view and data; a page reload or app restart clears it.
-      var PAGE = { appState: null, view: 'store', detail: null, reader: null, storeView: null, shelfView: null, scroll: {} }
+      var PAGE = { appState: null, view: 'store', detail: null, reader: null, storeView: null, shelfView: null, scroll: {}, sources: null }
+      var UI_WS = null
       var API_CACHE = new Map()
       function apiCacheKey(name, body) { return name + '|' + JSON.stringify(body || {}) }
       function apiCached(name, body, opts) {
@@ -213,6 +214,13 @@
 .lxq-nv-rulejson{margin-top:8px;max-height:220px;overflow:auto;padding:10px;border-radius:9px;background:color-mix(in srgb,var(--dsw-alias-bg-base) 55%,transparent);font-family:ui-monospace,Consolas,monospace;font-size:11.5px;line-height:1.5;white-space:pre-wrap;word-break:break-all;color:var(--dsw-alias-label-secondary)}
 .lxq-nv-wait{margin-top:10px;font-size:13px;color:var(--dsw-alias-label-secondary);line-height:1.7}
 .lxq-nv-wait b{color:var(--dsw-alias-label-primary)}
+.lxq-nv-gaps{margin:8px 0 2px;padding:8px 10px;border-radius:10px;background:rgba(217,138,0,.12);box-shadow:inset 0 0 0 .5px rgba(217,138,0,.32);font-size:12.5px;line-height:1.55;color:var(--dsw-alias-label-primary)}
+.lxq-nv-gaps.ok{background:color-mix(in srgb,var(--dsw-alias-brand-primary) 10%,transparent);box-shadow:inset 0 0 0 .5px color-mix(in srgb,var(--dsw-alias-brand-primary) 28%,transparent);color:var(--dsw-alias-label-secondary)}
+.lxq-nv-gaps .t{font-weight:600}
+.lxq-nv-gaps .h{color:var(--dsw-alias-label-secondary);margin-top:2px}
+.lxq-nv-editrule{margin-top:12px}
+.lxq-nv-ruleedit{width:100%;min-height:190px;resize:vertical;border-radius:10px;border:1px solid var(--dsw-alias-border-l2);background:color-mix(in srgb,var(--dsw-alias-bg-layer-1) 42%,transparent);color:var(--dsw-alias-label-primary);padding:10px 12px;font:12.5px/1.55 ui-monospace,SFMono-Regular,Consolas,"Courier New",monospace;outline:none;white-space:pre;overflow:auto;tab-size:2;display:block}
+.lxq-nv-ruleedit:focus{border-color:var(--dsw-alias-brand-primary)}
 
 /* modal */
 .lxq-nv-modalroot{position:fixed;inset:0;z-index:80;display:flex;align-items:center;justify-content:center;padding:24px;background:rgba(0,0,0,.42);backdrop-filter:blur(3px)}
@@ -1318,6 +1326,39 @@
 
       // ═════════════════════════════ sources manager ═════════════════════════════
 
+      // 检查规则还有哪些可选字段为空（并不代表规则不合法，只提示可继续完善的地方）。
+      function ruleGaps(rule) {
+        var g = []
+        if (!rule || typeof rule !== 'object' || Array.isArray(rule)) return g
+        if (!(rule.search && rule.search.url)) g.push('搜索（search.url）')
+        if (!(Array.isArray(rule.categories) && rule.categories.length)) g.push('分类入口（categories）')
+        if (!(Array.isArray(rule.ranks) && rule.ranks.length)) g.push('排行入口（ranks）')
+        var l = rule.list || {}
+        if (!l.cover) g.push('列表封面（list.cover）')
+        if (!l.author) g.push('列表作者（list.author）')
+        if (!l.intro) g.push('列表简介（list.intro）')
+        if (!l.nextPage) g.push('列表翻页（list.nextPage）')
+        var d = rule.detail || {}
+        if (!d.author) g.push('详情作者（detail.author）')
+        if (!d.intro) g.push('详情简介（detail.intro）')
+        if (!d.cover) g.push('详情封面（detail.cover）')
+        if (!d.catalogLink) g.push('目录链接（detail.catalogLink）')
+        var c = rule.catalog || {}
+        if (!c.nextPage) g.push('目录翻页（catalog.nextPage）')
+        return g
+      }
+
+      function RuleGaps(props) {
+        if (!props.rule) return null
+        var gaps = props.gaps || ruleGaps(props.rule)
+        if (!gaps.length) return h('div', { className: 'lxq-nv-gaps ok' }, '规则字段完整（搜索、分类/排行、封面、分页、详情信息均已填写）。')
+        return h('div', { className: 'lxq-nv-gaps' },
+          h('div', { className: 't' }, '规则还有待补全的项（站点可能本来就没有其中某些功能）：'),
+          h('div', null, gaps.join('、')),
+          props.hint ? h('div', { className: 'h' }, props.hint) : null
+        )
+      }
+
       function RulePreview(props) {
         var rule = props.rule
         var [open, setOpen] = useState(false)
@@ -1332,8 +1373,9 @@
           h('div', { className: 'row' }, h('span', null, '分类 ' + cats + ' 个 · 榜单 ' + ranks + ' 个'),
             h('span', null, '列表选择器：'), h('b', null, (rule.list && rule.list.item) || ''),
             h('span', null, '正文容器：'), h('b', null, (rule.chapter && rule.chapter.content) || '')),
+          h(RuleGaps, { rule: rule, hint: props.gapHint }),
           h('div', { className: 'lxq-nv-formactions' },
-            h('button', { className: 'lxq-nv-btn primary', type: 'button', disabled: props.saving, onClick: function () { props.onSave(rule) } }, props.saving ? '保存中…' : '保存书源'),
+            h('button', { className: 'lxq-nv-btn primary', type: 'button', disabled: props.saving, onClick: function () { props.onSave(rule) } }, props.saving ? '保存中…' : (props.saveLabel || '保存书源')),
             h('button', { className: 'lxq-nv-btn', type: 'button', onClick: props.onCancel }, '取消'),
             h('button', { className: 'lxq-nv-btn ghost', type: 'button', onClick: function () { setOpen(!open) } }, open ? '收起 JSON' : '查看 JSON')
           ),
@@ -1343,17 +1385,29 @@
 
       function SourcesView(props) {
         var appState = props.appState
-        var [name, setName] = useState('')
-        var [url, setUrl] = useState('')
+        var savedSrc = PAGE.sources || null
+        var [name, setName] = useState(savedSrc ? (savedSrc.name || '') : '')
+        var [url, setUrl] = useState(savedSrc ? (savedSrc.url || '') : '')
         var [probing, setProbing] = useState(false)
-        var [probeRule, setProbeRule] = useState(null)
-        var [probeError, setProbeError] = useState('')
-        var [aiToken, setAiToken] = useState(null)
-        var [aiStatus, setAiStatus] = useState(null)
-        var [aiRule, setAiRule] = useState(null)
+        var [probeRule, setProbeRule] = useState(savedSrc ? (savedSrc.probeRule || null) : null)
+        var [probeError, setProbeError] = useState(savedSrc ? (savedSrc.probeError || '') : '')
+        var [aiToken, setAiToken] = useState(savedSrc ? (savedSrc.aiToken || null) : null)
+        var [aiStatus, setAiStatus] = useState(savedSrc ? (savedSrc.aiStatus || null) : null)
+        var [aiRule, setAiRule] = useState(savedSrc ? (savedSrc.aiRule || null) : null)
         var [aiBusy, setAiBusy] = useState(false)
         var [saving, setSaving] = useState(false)
         var [confirmId, setConfirmId] = useState(null)
+        var [editing, setEditing] = useState(savedSrc ? (savedSrc.editing || null) : null)
+        var [ruleText, setRuleText] = useState(savedSrc ? (savedSrc.ruleText || '') : '')
+        var [editErr, setEditErr] = useState('')
+
+        var editRule = null
+        if (editing) {
+          try { editRule = JSON.parse(ruleText) } catch (e) { editRule = null }
+        }
+        var editParseErr = (editing && !editRule && String(ruleText || '').trim()) ? '规则 JSON 格式错误，请修正后再保存' : ''
+        var editGaps = editRule ? ruleGaps(editRule) : []
+        var aiWaiting = aiBusy || (aiStatus && (aiStatus.status === 'starting' || aiStatus.status === 'waiting')) || !!aiToken
 
         useEffect(function () {
           if (!aiToken) return
@@ -1363,7 +1417,16 @@
             api('sourcePending', { token: aiToken }).then(function (r) {
               if (cancelled) return
               if (r.status === 'waiting') { setAiStatus({ status: 'waiting' }); timer = setTimeout(tick, 1200) }
-              else if (r.status === 'ready') { setAiRule(r.rule); setAiStatus({ status: 'ready' }); setAiToken(null) }
+              else if (r.status === 'imported') {
+                // AI 写完规则后服务端已自动导入书源：清空编辑/等待状态并刷新书源列表。
+                setAiToken(null); setAiRule(null); setProbeRule(null); setProbeError(''); setEditErr('')
+                setEditing(null); setRuleText(''); setName(''); setUrl('')
+                setAiStatus({ status: 'imported', name: r.name || '', sourceId: r.sourceId || '', updated: !!r.updated })
+                clearApiCache(); DETAIL_CACHE.clear(); PAGE.storeView = null; PAGE.scroll = {}
+                if (props.refreshState) props.refreshState()
+                if (props.notify) props.notify(r.updated ? ('AI 已自动完善规则并导入书源「' + (r.name || '') + '」') : ('AI 已自动生成规则并导入书源「' + (r.name || '') + '」'))
+              }
+              else if (r.status === 'ready') { setAiRule(r.rule); setAiStatus({ status: 'ready', sourceId: r.sourceId || '', mode: r.mode || '' }); setAiToken(null) }
               else { setAiStatus({ status: r.status, error: r.error || r.reason || '' }); setAiToken(null) }
             }).catch(function (e) {
               if (cancelled) return
@@ -1374,33 +1437,100 @@
           return function () { cancelled = true; clearTimeout(timer) }
         }, [aiToken])
 
+        // 页面记忆：跳去新对话查看 AI 分析时保留书源编辑/等待状态；回到书源管理时自动恢复并继续轮询结果。
+        useEffect(function () {
+          if (editing || aiToken || aiStatus || aiRule || probeRule || name || url) {
+            PAGE.sources = { editing: editing, name: name, url: url, ruleText: ruleText, aiToken: aiToken, aiStatus: aiStatus, aiRule: aiRule, probeRule: probeRule, probeError: probeError }
+          } else {
+            PAGE.sources = null
+          }
+        }, [editing, name, url, ruleText, aiToken, aiStatus, aiRule, probeRule, probeError])
+
+        function clearResults() {
+          setProbeRule(null); setProbeError(''); setAiRule(null); setAiStatus(null); setAiToken(null); setEditErr('')
+        }
         function startProbe() {
           var v = url.trim()
           if (!v) { props.notify('请先填写站点网址'); return }
-          setProbing(true); setProbeError(''); setProbeRule(null); setAiRule(null); setAiStatus(null)
+          setProbing(true); clearResults()
           api('sourceProbe', { name: name.trim(), url: v }).then(function (r) { setProbeRule(r.rule); setProbing(false) })
             .catch(function (e) { setProbeError(String(e.message || e)); setProbing(false) })
         }
         function startAi() {
           var v = url.trim()
-          if (!v) { props.notify('请先填写站点网址'); return }
-          setAiBusy(true); setAiStatus({ status: 'starting' }); setAiRule(null); setProbeRule(null); setProbeError('')
-          api('sourceAi', { name: name.trim(), url: v }).then(function (r) {
-            setAiBusy(false); setAiStatus({ status: 'waiting' }); setAiToken(r.token)
+          if (!v && !editing) { props.notify('请先填写站点网址'); return }
+          var existing = null
+          if (editing) {
+            // 编辑时把当前规则 JSON（或已得到的探测结果）交给 AI 完善；手动改过的规则以文本框为准。
+            if (editParseErr) { props.notify('规则 JSON 格式有误，请先修正后再用 AI 分析'); return }
+            if (!editRule || typeof editRule !== 'object' || Array.isArray(editRule)) { props.notify('请先填写有效的规则 JSON，再用 AI 分析完善'); return }
+            existing = editRule
+          } else if (probeRule) {
+            existing = probeRule
+          }
+          setAiBusy(true); setAiStatus({ status: 'starting' }); setAiRule(null); setProbeError('')
+          api('sourceAi', { name: name.trim() || (editing ? editing.name : ''), url: v, sourceId: editing ? editing.id : '', existingRule: existing }).then(function (r) {
+            // 先记入页面记忆，再直接打开新对话：AI 在对话里分析/完善规则，完成后回到书源管理即可看到预览并保存。
+            PAGE.sources = { editing: editing, name: name, url: url, ruleText: ruleText, aiToken: r.token, aiStatus: { status: 'waiting' }, aiRule: null, probeRule: probeRule, probeError: '' }
+            setAiBusy(false); setAiStatus({ status: 'waiting' }); setAiToken(r.token); setAiRule(null)
+            if (r.sessionId && UI_WS && typeof UI_WS.openSession === 'function') {
+              try {
+                UI_WS.openSession(r.sessionId)
+                if (props.notify) props.notify('已打开新对话，AI 正在分析站点并生成规则；完成后回到书源管理预览并保存')
+              } catch (e) {
+                if (props.notify) props.notify('已创建分析任务，但无法自动打开新对话（' + (e.message || e) + '）；请到左侧会话列表查看')
+              }
+            } else if (props.notify) {
+              props.notify('已创建 AI 分析任务会话，请到左侧会话列表查看')
+            }
           }).catch(function (e) { setAiBusy(false); setAiStatus({ status: 'error', error: String(e.message || e) }) })
         }
         function saveRule(rule) {
           if (saving) return
           setSaving(true)
-          api('sourceSave', { rule: rule, name: name.trim() || rule.name, url: url.trim() || rule.baseUrl }).then(async function () {
-            setSaving(false); setProbeRule(null); setAiRule(null); setAiStatus(null); setAiToken(null); setName(''); setUrl('')
-            props.notify('书源已保存并切换为当前站点')
-            if (props.refreshState) await props.refreshState()
-            if (props.onDone) props.onDone()
+          var wasEdit = !!editing
+          var payload = { rule: rule, name: name.trim() || rule.name, url: url.trim() || rule.baseUrl }
+          if (wasEdit) payload.id = editing.id
+          api('sourceSave', payload).then(async function () {
+            setSaving(false)
+            clearApiCache(); DETAIL_CACHE.clear(); PAGE.storeView = null; PAGE.scroll = {}
+            clearResults(); setProbeRule(null); PAGE.sources = null
+            if (wasEdit) {
+              setEditing(null); setRuleText(''); setName(''); setUrl('')
+              props.notify('书源已更新，规则修改已保存')
+              if (props.refreshState) await props.refreshState()
+            } else {
+              setName(''); setUrl('')
+              props.notify('书源已保存并切换为当前站点')
+              if (props.refreshState) await props.refreshState()
+              if (props.onDone) props.onDone()
+            }
           }).catch(function (e) { setSaving(false); props.notify('保存失败：' + (e.message || e)) })
+        }
+        function saveEditedRule() {
+          if (!editing) return
+          if (editParseErr) { props.notify(editParseErr); return }
+          if (!editRule || typeof editRule !== 'object' || Array.isArray(editRule)) { props.notify('规则必须是 JSON 对象'); return }
+          if (!name.trim()) { props.notify('站点名称不能为空'); return }
+          saveRule(editRule)
+        }
+        function openEdit(s) {
+          clearResults(); setProbeRule(null); setEditErr('')
+          setEditing({ id: s.id, name: s.name })
+          setName(s.name || '')
+          setUrl((s.rule && s.rule.baseUrl) || s.url || '')
+          var txt = ''
+          try { txt = JSON.stringify(s.rule || {}, null, 2) } catch (e) { txt = '' }
+          setRuleText(txt)
+          try { if (props.notify) props.notify('正在编辑书源：' + (s.name || s.id)) } catch (e) { /* ignore */ }
+        }
+        function cancelEdit() {
+          clearResults(); setProbeRule(null); PAGE.sources = null
+          setEditing(null); setRuleText(''); setName(''); setUrl('')
         }
         function activate(sourceId) {
           api('sourceActivate', { sourceId: sourceId }).then(async function () {
+            clearApiCache(); DETAIL_CACHE.clear(); PAGE.storeView = null; PAGE.scroll = {}
             if (props.refreshState) await props.refreshState()
             props.notify(sourceId === 'wcshuba' ? '已切换为无错书吧' : '已切换站点')
             if (props.onDone) props.onDone()
@@ -1408,6 +1538,8 @@
         }
         function removeSource(s) {
           api('sourceDelete', { id: s.id }).then(async function () {
+            clearApiCache(); DETAIL_CACHE.clear(); PAGE.storeView = null; PAGE.scroll = {}
+            if (editing && editing.id === s.id) cancelEdit()
             if (props.refreshState) await props.refreshState()
             props.notify('已删除书源')
             if (props.onDone) props.onDone()
@@ -1418,9 +1550,26 @@
         var sources = appState.sources || []
         var activeId = appState.activeSourceId || 'wcshuba'
 
+        var preview = null
+        if (aiRule) {
+          preview = h(RulePreview, {
+            rule: aiRule, name: name, saving: saving,
+            saveLabel: editing ? '保存修改' : '保存书源',
+            gapHint: editing ? '对结果不满意可再次点“AI 分析生成规则”，AI 会继续在这份规则基础上完善。' : '对结果不满意可再次点“AI 分析生成规则”，AI 会继续在这份规则基础上完善。',
+            onSave: saveRule, onCancel: function () { setAiRule(null) },
+          })
+        } else if (probeRule && !aiWaiting) {
+          preview = h(RulePreview, {
+            rule: probeRule, name: name, saving: saving,
+            saveLabel: editing ? '保存修改（用探测结果）' : '保存书源',
+            gapHint: '规则不完整或有误时，点“AI 分析生成规则”，AI 会带着这份探测规则去补全缺失字段并修正选择器；也可以手动编辑规则 JSON。',
+            onSave: saveRule, onCancel: function () { setProbeRule(null) },
+          })
+        }
+
         return h('div', { className: 'lxq-nv-sources' },
           h('div', { className: 'lxq-nv-sechead' }, h('h2', null, '书源管理')),
-          h('div', { className: 'lxq-nv-hint', style: { marginBottom: '8px' } }, '书城默认使用内置的无错书吧；也可以添加自定义站点（填写站点名和网址）。'),
+          h('div', { className: 'lxq-nv-hint', style: { marginBottom: '8px' } }, '书城默认使用内置的无错书吧；也可以添加自定义站点（填写站点名和网址）。自定义书源可点“编辑”修改名称、网址与规则，或用 AI 分析完善规则。'),
           h('div', { className: 'lxq-nv-srcrow' },
             h('div', { className: 'lxq-nv-srcmain' },
               h('div', { className: 'lxq-nv-srcname' }, builtin.name, activeId === 'wcshuba' ? h('span', { className: 'lxq-nv-srcactive' }, '当前使用') : null, h('span', { className: 'lxq-nv-tag' }, '内置')),
@@ -1435,6 +1584,7 @@
                 h('div', { className: 'lxq-nv-srcurl' }, (s.rule && s.rule.baseUrl) || s.url || '')
               ),
               activeId !== s.id ? h('button', { className: 'lxq-nv-btn', type: 'button', onClick: function () { activate(s.id) } }, '使用') : null,
+              h('button', { className: 'lxq-nv-btn', type: 'button', onClick: function () { openEdit(s) }, disabled: saving }, '编辑'),
               confirmId === s.id
                 ? h(React.Fragment, null,
                     h('button', { className: 'lxq-nv-btn danger', type: 'button', onClick: function () { setConfirmId(null); removeSource(s) } }, '确认删除'),
@@ -1443,21 +1593,30 @@
             )
           }),
           h('div', { className: 'lxq-nv-formbox' },
-            h('div', { style: { fontSize: '14px', fontWeight: 600, marginBottom: '10px' } }, '添加自定义站点'),
+            h('div', { style: { fontSize: '14px', fontWeight: 600, marginBottom: '10px' } }, editing ? ('编辑书源：' + (editing.name || '')) : '添加自定义站点'),
             h('div', { className: 'lxq-nv-formgrid' },
               h('label', null, '站点名称（可选）', h('input', { className: 'lxq-nv-input', value: name, onChange: function (e) { setName(e.target.value) }, placeholder: '例如：某某书城', maxLength: 40 })),
               h('label', null, '站点网址', h('input', { className: 'lxq-nv-input', value: url, onChange: function (e) { setUrl(e.target.value) }, placeholder: 'https://www.example.com/', spellCheck: false }))
             ),
+            editing ? h('div', { className: 'lxq-nv-editrule' },
+              h('div', { className: 'lxq-nv-hint', style: { marginBottom: '4px' } }, '规则 JSON（可直接手动编辑；保存前会校验必需字段）'),
+              h('textarea', { className: 'lxq-nv-ruleedit', value: ruleText, onChange: function (e) { setRuleText(e.target.value); setEditErr('') }, spellCheck: false, rows: 12, 'aria-label': '书源规则 JSON' }),
+              editParseErr
+                ? h('div', { className: 'lxq-nv-error-box', style: { padding: '6px 0 0' } }, editParseErr)
+                : (editRule ? h(RuleGaps, { rule: editRule, gaps: editGaps, hint: '可手动修改上面的 JSON，或点“AI 分析生成规则”在现有规则基础上补齐缺失字段、修正选择器。' }) : null)
+            ) : null,
             h('div', { className: 'lxq-nv-formactions' },
               h('button', { className: 'lxq-nv-btn primary', type: 'button', disabled: probing || aiBusy, onClick: startProbe }, probing ? '正在自动探测…' : '自动探测'),
               h('button', { className: 'lxq-nv-btn', type: 'button', disabled: probing || aiBusy, onClick: startAi }, aiBusy ? '正在创建任务会话…' : 'AI 分析生成规则'),
-              h('span', { className: 'lxq-nv-hint' }, '自动探测只填网址即可；识别不了时可用 AI 分析。')
+              editing ? h('button', { className: 'lxq-nv-btn primary', type: 'button', disabled: saving || probing || aiBusy, onClick: saveEditedRule }, saving ? '保存中…' : '保存修改') : null,
+              editing ? h('button', { className: 'lxq-nv-btn', type: 'button', disabled: saving, onClick: cancelEdit }, '取消编辑') : null,
+              h('span', { className: 'lxq-nv-hint' }, editing ? '编辑中可点“AI 分析生成规则”：会直接打开新对话，由 AI 参考内置书源「无错书吧」的格式，沿用当前/探测到的规则补全缺失字段并修正选择器；AI 写出规则后会自动导入并覆盖原书源，无需手动保存。' : '自动探测只填网址即可；识别不了或规则不完整时可用“AI 分析生成规则”（会直接打开新对话，由 AI 参考内置无错书吧的格式分析规则，写出后自动导入为书源）。')
             ),
             probeError ? h('div', { className: 'lxq-nv-error-box', style: { padding: '10px 0 0' } }, '自动探测失败：' + probeError) : null,
-            (aiStatus && aiStatus.status === 'waiting') ? h('div', { className: 'lxq-nv-wait' }, h('b', null, 'AI 正在分析站点…'), ' 已在新的任务会话中派发书源分析任务，可到左侧会话列表查看该任务；规则文件写出后会自动显示在这里等你确认保存。') : null,
+            aiWaiting ? h('div', { className: 'lxq-nv-wait' }, h('b', null, editing ? 'AI 正在新对话中分析并完善站点规则…' : 'AI 正在新对话中分析站点…'), ' 若新对话未自动打开，可到左侧会话列表查看该任务；AI 写出规则后会自动导入书源（新增时自动新建并设为当前书源，编辑时自动覆盖原书源），无需手动保存。') : null,
             (aiStatus && (aiStatus.status === 'error' || aiStatus.status === 'invalid' || aiStatus.status === 'unsupported')) ? h('div', { className: 'lxq-nv-error-box', style: { padding: '10px 0 0' } }, 'AI 分析未生成可用规则：' + (aiStatus.error || (aiStatus.status === 'unsupported' ? '该站点暂不支持' : '未知错误'))) : null,
-            probeRule ? h(RulePreview, { rule: probeRule, name: name, saving: saving, onSave: saveRule, onCancel: function () { setProbeRule(null) } }) : null,
-            aiRule ? h(RulePreview, { rule: aiRule, name: name, saving: saving, onSave: saveRule, onCancel: function () { setAiRule(null) } }) : null
+            (aiStatus && aiStatus.status === 'imported') ? h('div', { className: 'lxq-nv-wait' }, h('b', null, '✓ AI 规则已自动导入书源：' + (aiStatus.name || '')), aiStatus.updated ? '（已覆盖原书源规则，当前使用书源不变）' : '（已新建并设为当前书源，可在上方列表查看）') : null,
+            preview
           )
         )
       }
@@ -1613,7 +1772,7 @@
         } else if (view === 'shelf') {
           content = h(ShelfView, { key: 'shelf', appState: appState, onOpenLocal: openLocal, onOpenNet: openShelfNet, refreshState: refreshState, notify: notify })
         } else if (view === 'sources') {
-          content = h(SourcesView, { key: 'sources', appState: appState, refreshState: refreshState, notify: notify, onDone: function () { setView('store') } })
+          content = h(SourcesView, { key: 'sources', appState: appState, refreshState: refreshState, notify: notify, onDone: function () { PAGE.sources = null; setView('store') } })
         } else if (view === 'detail' && detail) {
           content = h(DetailView, {
             key: 'detail:' + (detail.seed.kind === 'local' ? detail.seed.relPath : (detail.seed.url || '')), detail: detail, appState: appState,
@@ -1647,7 +1806,7 @@
             ),
             h('div', { className: 'lxq-nv-head-actions' },
               (view === 'store') ? h('button', { className: 'lxq-nv-btn', type: 'button', onClick: function () { setView('sources') } }, '书源管理') : null,
-              (view === 'sources') ? h('button', { className: 'lxq-nv-btn', type: 'button', onClick: function () { setView('store') } }, '‹ 返回书城') : null
+              (view === 'sources') ? h('button', { className: 'lxq-nv-btn', type: 'button', onClick: function () { PAGE.sources = null; setView('store') } }, '‹ 返回书城') : null
             )
           ),
           h('div', { className: 'lxq-nv-scroll', ref: scrollRef, onScroll: onOuterScroll }, content),
@@ -1668,6 +1827,14 @@
       return {
         inject: ['slots'],
         apply: function (ctx) {
+          try {
+            UI_WS = (typeof ctx.get === 'function' && ctx.get('uiWorkspace')) || ctx.uiWorkspace || null
+            if (!UI_WS && typeof ctx.inject === 'function') {
+              ctx.inject(['uiWorkspace'], function (wctx) {
+                try { UI_WS = (wctx && (wctx.uiWorkspace || (wctx.get && wctx.get('uiWorkspace')))) || UI_WS } catch (e) { /* ignore */ }
+              })
+            }
+          } catch (e) { UI_WS = null }
           ctx.slots.inject('sidebar.panellist', function () {
             return ctx.slots.register({
               name: 'sidebar.panellist',
