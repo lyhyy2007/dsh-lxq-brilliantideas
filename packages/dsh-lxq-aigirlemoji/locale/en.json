@@ -1,0 +1,6 @@
+{
+  "meta": {
+    "title": "AI girl emoji packs",
+    "description": "Send a fitting sticker like a real person: when a turn's final answer ends, the AI picks one of the 86 Big Fat Fish stickers that suits the current context and attaches it to the reply. Stickers are only attached to final answers; the plugin takes no part in asking questions and is independent of the Ask with image sub-plugin. If the model omits or mistypes its pick, a keyword fallback chooses one from the scene guide; [表情:无] opts out. Stickers are read from the local sticker folder and written into chat messages as absolute local-path Markdown images, shown by DSH's built-in local file mapping (api/file). In chat, sticker images are capped at 200px wide with height scaled proportionally, while the lightbox opened by clicking still shows the original image; other images are unaffected. No custom port or route, no network upload, and no image bytes or base64 sent to the model."
+  }
+}

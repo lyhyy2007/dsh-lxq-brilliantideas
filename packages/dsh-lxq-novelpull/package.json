@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-novelpull",
-  "version": "1.4.14",
+  "version": "1.4.17",
   "description": "大肥鱼的小说库（拉取小说）：在 DSH 侧栏入口里进入书城与书架，在线阅读网络小说、阅读本地 TXT，并支持自动拉取与 AI 拉取。",
   "icon": "./icon.svg",
   "type": "module",

@@ -1,11 +1,41 @@
 # dsh-lxq-brilliantideas · 奇思妙想
 
-把五个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
+把六个 DSH 插件合并成一个组合包，并在插件页面为每个功能保留独立的开关。
 
 GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
-> **DSH 兼容性**：当前 1.4.14 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
+> **DSH 兼容性**：当前 1.4.17 适配 DSH 0.4.x，已在 `0.4.0-rc.2` 实测；
 > `engines.dsh` 为 `^0.4.0-rc.1`，同时接受 `0.4.0` 正式版。仍在使用 DSH 0.3.x 时请保留旧版 1.0.0。
+
+### 1.4.17 更新（AI娘表情包：聊天界面里限制宽度 200px）
+
+- **AI娘表情包**：
+  - 聊天界面里的表情图片调整为**最大宽度 200px、高度按原比例自动缩放**（只缩不放，宽度本来就不足 200px 的小图保持原尺寸）；同时取消 DSH 默认给可预览图片设置的高度上限，避免超高的表情被高度上限反过来压窄。
+  - 点击表情打开的原图灯箱不受 200px 限制，仍可按原图查看；样式只匹配 alt 以「AI娘表情包」开头的图片，不影响其它图片、附件与头像。
+  - 子包新增一个只登记这条样式的极简客户端半部（`client.js`，`platform: web`，通过 `meta().stylesheets` 交给 DSH 模块系统管理样式生命周期），不依赖任何客户端服务或其它子插件，也不读写 DOM。
+  - 离线测试增加客户端样式与清单声明的断言，共 49 个。
+- 组合包与六个子包统一升至 **1.4.17**。
+
+### 1.4.16 更新（修复 AI娘表情包导致会话中断：移除提问时的表情功能）
+
+- **AI娘表情包**：
+  - 移除向用户提问时发表情的功能，取消与「带图提问」子插件的联系：不再监听提问相关事件，不再读取或识别任何提问工具的名称与参数，不再改写问题卡片，也不再在工具调用步骤中追加或合成表情消息；系统提示不再引导模型在提问时使用带图提问或写表情标记。
+  - 修复开启 AI娘表情包后向用户提问会导致会话中断的问题；保留每轮最终回答结束时的表情包功能，带工具调用的步骤只剥离标记、不发表情。
+  - 配置项移除提问表情开关，旧配置里残留的该字段会被忽略。
+  - 随子包发布的离线测试更新为 46 个。
+- 组合包与六个子包统一升至 **1.4.16**。
+
+### 1.4.15 更新（新增 AI娘表情包）
+
+- 新增附属插件 **AI娘表情包**（`dsh-lxq-aigirlemoji`）：
+  - **会话结束时发表情**：每轮最终回答（不再调用工具的步骤）末尾，AI 从本机「大肥鱼」表情包里按当前语境挑一张最贴切的附在回复后，增加活人感。AI 按系统提示在独占一行写 `[表情:DeepSeek07]` 这样的标记，Host 在模型流里把它换成表情图片；模型没写或写错时，按回复与用户最后一条输入的语境关键词从场景说明兜底选一张；写 `[表情:无]` 则明确不发。带工具调用的中间步骤、异常中断、纯思考/工具输出与子代理会话不发表情。
+  - **询问时与带图提问配合**：AI 向用户提问时，可在 `ask_user_question_image` 的 `detail` 末尾写同样标记；插件从工具调用参数里读取题目与该标记，**先把表情图片附在对话消息末尾，再弹出问题卡片**（本步骤原本没有文字时，会合成一条只含表情的消息）。问题卡片里的标记会被清掉，原有图片、Markdown 表格/列表与选项原样保留。没写标记或改用内置 `ask_user_question` 时自动按题目语境补一张；`[表情:无]` 则不补；审批/计划评审卡片不改动。
+  - 内置 86 条表情的场景索引（Claude 娘、蓝色大肥鱼、GLM、GPT、Gemini、Grok、KIMI、Qwen），运行时优先读取本机《大肥鱼表情包场景说明》与表情目录；回复里写成指向本机表情文件的绝对路径 Markdown 图片（路径中的空格/括号做百分号编码），由 DSH 自带的本地文件映射（`api/file`：Web 端同源、桌面端 `dsh-app://app/api/file`）显示，不自建端口或路由；按原生尺寸展示、不做大小限制；不联网、不上传、不向模型发送图片二进制或 base64。
+  - 配置项（`cordis.patch.yml` 对应行的 `config`）：`emojiDir`、`scenesFile`、`endOfTurn`、`onQuestion`、`fallback`、`prompt`，默认全开并指向 `C:/LxqAppData/Dsh Work/大肥鱼表情包` 与同目录的场景说明。
+  - 64 个离线测试随子包发布（`packages/dsh-lxq-aigirlemoji/tests/`）。
+- 组合包与六个子包统一升至 **1.4.15**。
+
+> 注：1.4.15 中「向用户提问时发表情」的功能会导致会话中断，已在 1.4.16 中移除。
 
 ### 1.4.14 更新（AI 分析生成规则后自动导入书源）
 
@@ -151,6 +181,7 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 | 思考语言 | `dsh-lxq-thinkinglanguage` | [`dsh-thinking-language`](https://github.com/qingmomo233/dsh-thinking-language) | 设置模型思考过程使用的语言：跟随系统，或固定为十种语言之一。 |
 | 插件关停 | `dsh-lxq-stopallplugin` | 新增 | 在「插件」页加一个「停用插件」按钮：一键停用全部第三方插件，并提示重启（6 秒倒计时，可取消）。 |
 | 大肥鱼的小说库 | `dsh-lxq-novelpull` | 新增 | 侧栏「大肥鱼的小说库」入口：书城漫游（无错书吧 + 自定义站点）、在线阅读、本地 TXT 书架、收藏与进度续读、自动拉取与 AI 拉取。 |
+| AI娘表情包 | `dsh-lxq-aigirlemoji` | 新增 | 只在回合（最终回答）结束时按语境发一张大肥鱼表情，模型漏选时按场景说明兜底；聊天里表情最大宽度 200px、高度等比缩放，灯箱可看原图；不参与提问流程，与带图提问子插件互不依赖。 |
 
 ## 结构
 
@@ -158,8 +189,8 @@ GitHub 仓库：<https://github.com/lyhyy2007/dsh-lxq-brilliantideas>
 
 ```text
 dsh-lxq-brilliantideas/
-├─ package.json          # 主包，声明 dsh.bundle.patch 与四个子包依赖
-├─ cordis.patch.yml      # 插入四行独立的宿主入口
+├─ package.json          # 主包，声明 dsh.bundle.patch 与六个子包依赖
+├─ cordis.patch.yml      # 插入六行独立的宿主入口
 ├─ locale/               # 主包在插件页的标题、描述与详情
 ├─ docs/DETAIL.md        # 插件详情页
 ├─ icon.svg              # 主图标：角色头像的矢量描摹（生成脚本见 tools/vectorize-icon.mjs）
@@ -170,7 +201,8 @@ dsh-lxq-brilliantideas/
    ├─ dsh-lxq-repeatguard/        # 废话打断（宿主 + 客户端设置页）
    ├─ dsh-lxq-stopallplugin/      # 插件关停（宿主接口 + 重启助手 + 客户端工具栏按钮与重启提示）
    ├─ dsh-lxq-thinkinglanguage/   # 思考语言（宿主 + 客户端设置页）
-   └─ dsh-lxq-novelpull/         # 大肥鱼的小说库（宿主引擎 + 客户端整页界面 + 两个技能）
+   ├─ dsh-lxq-novelpull/         # 大肥鱼的小说库（宿主引擎 + 客户端整页界面 + 两个技能）
+   └─ dsh-lxq-aigirlemoji/       # AI娘表情包（宿主提示注入 + 模型流转写 + 本地图片路径引用 + 只登记 200px 宽度样式的客户端半部；只在最终回答结束时发表情）
 ```
 
 ## 版本号规则
@@ -180,26 +212,28 @@ dsh-lxq-brilliantideas/
 `1.1.1` → `1.1.2`）；第一位由作者决定，一般只在重大改动时顺延。完整规则、示例与历史编号说明见
 [VERSIONING.md](VERSIONING.md)。
 
-五个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
+六个子包保留各自的 `package.json` 与 `cordis.patch.yml`，也可以单独安装；
 主包通过 `file:` 依赖把它们囊括进来，由主包的 `cordis.patch.yml` 一次性
-插入五个独立条目：带图提问、废话打断、插件关停、思考语言、大肥鱼的小说库，都是可直接导入的宿主插件入口。
+插入六个独立条目：带图提问、废话打断、插件关停、思考语言、大肥鱼的小说库、AI娘表情包，都是可直接导入的宿主插件入口。
 废话打断与思考语言各自带客户端设置页，插件关停带工具栏按钮与重启提示弹窗，
-它们的客户端界面随对应宿主行一起停用或恢复；大肥鱼的小说库带侧栏入口与整页界面；因此五个功能在插件页各有独立的开关。
+它们的客户端界面随对应宿主行一起停用或恢复；大肥鱼的小说库带侧栏入口与整页界面；
+AI娘表情包是宿主插件加一个极简客户端样式半部（系统提示 + 模型流转写 + 本地表情文件路径引用，只在最终回答结束时发表情，不参与提问流程；客户端只通过 `meta().stylesheets` 登记一条把聊天内表情最大宽度限制为 200px 的样式）；因此六个功能在插件页各有独立的开关。
 
-## 分别开关五个插件
+## 分别开关六个插件
 
 安装并启用 `dsh-lxq-brilliantideas` 后，打开 DSH 的「插件」页面。在列表里
-可以看到来自本组合包的五行：
+可以看到来自本组合包的六行：
 
 - `dsh-lxq-askimage` —— 带图提问
 - `dsh-lxq-repeatguard` —— 废话打断
 - `dsh-lxq-stopallplugin` —— 插件关停
 - `dsh-lxq-thinkinglanguage` —— 思考语言
 - `dsh-lxq-novelpull` —— 大肥鱼的小说库
+- `dsh-lxq-aigirlemoji` —— AI娘表情包
 
-每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这五行中
-对应的宿主入口与（若有）它的客户端界面，其余四个照常工作；重新打开即可
-恢复。也可以只留其中一个启用，其余四个关闭。
+每一行都有自己的启用开关，互不影响：关掉其中任意一行，只是卸载这六行中
+对应的宿主入口与（若有）它的客户端界面，其余五个照常工作；重新打开即可
+恢复。也可以只留其中一个启用，其余五个关闭。
 
 各功能的设置位置：
 
@@ -211,6 +245,7 @@ dsh-lxq-brilliantideas/
   重启后「奇思妙想」自身也会停用，按钮随之消失，需要时在「插件」页重新启用即可。
 - **大肥鱼的小说库**：侧栏点击入口即可使用；在「书架」页顶部填写你创建的书库文件夹绝对路径并保存后扫描；
   书城的「书源管理」可切换/添加自定义站点。无需额外设置。
+- **AI娘表情包**：无需设置；启用后每轮最终回答结束时会按语境附带一张表情，在聊天界面里最大宽度 200px、高度按原比例缩放（点开灯箱仍可看原图），不参与提问流程（与带图提问子插件互不依赖）。需要换表情目录、补场景说明或调整开关时，在 `cordis.patch.yml` 的 `dsh-lxq-aigirlemoji` 行加 `config`（字段见子包 README）。
 
 ## 安装
 
@@ -225,23 +260,28 @@ plugin_manager action=install_bundle target=github:lyhyy2007/dsh-lxq-brilliantid
 等价的完整 Git 地址是
 `git+https://github.com/lyhyy2007/dsh-lxq-brilliantideas.git`。
 安装由 pnpm 从 GitHub 拉取仓库，然后在「插件」页面确认
-`dsh-lxq-brilliantideas` 组合包及其五行入口。
+`dsh-lxq-brilliantideas` 组合包及其六行入口。
 
 ### 从本地目录安装（开发调试）
 
 使用 DSH 的插件管理器安装本目录（`plugin_manager` 的 `install_bundle`，
 target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
-`dependencies` 中通过 `file:` 声明五个子包，安装时会一并装入。
+`dependencies` 中通过 `file:` 声明六个子包，安装时会一并装入。
+
+> 本地目录的 target 务必带 `file:` 前缀（例如 `file:C:/…/dsh-lxq-brilliantideas`）。
+> 若直接写目录，插件管理器会以 `link:` 安装；pnpm 不会为被链接包安装它的 `file:` 子包依赖，
+> 加载时会报 `Cannot find package 'dsh-lxq-…'`。若曾这样安装过，先移除该 bundle，清理
+> profile 的 `node_modules` 里残留的 `dsh-lxq-brilliantideas` 联接，再用 `file:` 重新安装即可。
 
 也可以直接让 profile 的 `package.json` 依赖指向本目录后执行
 `pnpm install`。若使用 `link:` 形式的依赖（pnpm 对本地目录的默认形式），
 被链接包自身的依赖不会被 pnpm 安装，此时需要确保 profile 的
-`node_modules` 顶层已能解析五个子包；推荐使用 `file:` 形式或让插件管理器
+`node_modules` 顶层已能解析六个子包；推荐使用 `file:` 形式或让插件管理器
 安装。
 
 ### 作为独立插件使用某个子包
 
-五个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
+六个子包也可以单独使用。在本地开发检出中，可以把 target 指向 `packages/`
 下对应目录；GitHub 仓库按根组合包安装，不支持直接指定仓库内的子目录。
 单独安装子包时，不要在 profile 中同时启用它和本组合包，否则同名入口会重复。
 
@@ -285,3 +325,4 @@ target 写成 `file:<本目录绝对路径>`）。主包在 `package.json` 的
   详见 `THIRD_PARTY_NOTICES.md`。
 - **插件关停**：本组合包新增的附属插件，采用 MIT 许可，代码位于 `packages/dsh-lxq-stopallplugin/`。
 - **大肥鱼的小说库**：本组合包新增的附属插件，采用 MIT 许可，代码位于 `packages/dsh-lxq-novelpull/`。
+- **AI娘表情包**：本组合包新增的附属插件，采用 MIT 许可，代码位于 `packages/dsh-lxq-aigirlemoji/`。包内只内置从场景说明生成的索引 JSON；86 张表情图片不随包分发，运行时读取用户本机的 `大肥鱼表情包` 文件夹，图片版权归各自权利人所有。

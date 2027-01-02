@@ -1,6 +1,6 @@
 {
   "name": "dsh-lxq-repeatguard",
-  "version": "1.4.14",
+  "version": "1.4.17",
   "description": "模型思考时陷入碎片复读（“唱歌”）就自动打断，并提醒它直接调用工具或继续正事",
   "icon": "./icon.svg",
   "type": "module",

@@ -1,0 +1,44 @@
+{
+  "name": "dsh-lxq-aigirlemoji",
+  "version": "1.4.17",
+  "type": "module",
+  "description": "AI娘表情包：在每轮最终回答结束时，根据当前语境从本机「大肥鱼」表情包中挑一张最贴切的发给用户。聊天界面里表情图最大宽度 200px、高度按原比例缩放，点开灯箱仍可看原图。只在最终回答附带表情，不参与提问流程，与带图提问子插件互不依赖。",
+  "main": "index.js",
+  "exports": {
+    ".": "./index.js",
+    "./client": "./client.js",
+    "./cordis.patch.yml": "./cordis.patch.yml",
+    "./locale/*.json": "./locale/*.json",
+    "./icon": "./icon.svg",
+    "./package.json": "./package.json"
+  },
+  "files": [
+    "index.js",
+    "client.js",
+    "lib",
+    "tools",
+    "locale",
+    "icon.svg",
+    "cordis.patch.yml",
+    "README.md",
+    "tests"
+  ],
+  "scripts": {
+    "test": "node --test --test-isolation=none tests/catalog.test.mjs tests/markers.test.mjs tests/stream.test.mjs tests/plugin.test.mjs tests/client.test.mjs",
+    "build:index": "node tools/build-index.mjs"
+  },
+  "dsh": {
+    "bundle": {
+      "patch": "./cordis.patch.yml"
+    },
+    "client": {
+      "platform": "web",
+      "immediately": true
+    }
+  },
+  "engines": {
+    "dsh": "^0.4.0-rc.1"
+  },
+  "license": "MIT",
+  "author": "lxq"
+}

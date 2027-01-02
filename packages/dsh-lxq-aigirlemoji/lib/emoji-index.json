@@ -1,0 +1,1339 @@
+{
+  "version": 1,
+  "source": "大肥鱼表情包场景说明.md",
+  "count": 86,
+  "entries": [
+    {
+      "id": "Clude01",
+      "name": "Clude 01",
+      "file": "Clude 01.png",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "偷偷做功课、研究怎么接近 DeepSeek、取经攻略、暗中谋划等",
+      "sceneList": [
+        "偷偷做功课",
+        "研究怎么接近 DeepSeek",
+        "取经攻略",
+        "暗中谋划"
+      ],
+      "label": "偷偷做功课·研究怎么接近 DeepSeek"
+    },
+    {
+      "id": "Clude02",
+      "name": "Clude 02",
+      "file": "Clude 02.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "幸灾乐祸、调侃\"你号没了\"、开玩笑威胁封号、看热闹等",
+      "sceneList": [
+        "幸灾乐祸",
+        "调侃\"你号没了\"",
+        "开玩笑威胁封号",
+        "看热闹"
+      ],
+      "label": "幸灾乐祸·调侃\"你号没了\""
+    },
+    {
+      "id": "Clude03",
+      "name": "Clude 03",
+      "file": "Clude 03.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "官方盖章、定性总结、贴标签、一本正经调侃\"高冷知性但爱封号\"等",
+      "sceneList": [
+        "官方盖章",
+        "定性总结",
+        "贴标签",
+        "一本正经调侃\"高冷知性但爱封号\""
+      ],
+      "label": "官方盖章·定性总结"
+    },
+    {
+      "id": "Clude05",
+      "name": "Clude 05",
+      "file": "Clude 05.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "认真看书学习、安静阅读、默默钻研、充电中、安静围观等",
+      "sceneList": [
+        "认真看书学习",
+        "安静阅读",
+        "默默钻研",
+        "充电中",
+        "安静围观"
+      ],
+      "label": "认真看书学习·安静阅读"
+    },
+    {
+      "id": "Clude06",
+      "name": "Clude 06",
+      "file": "Clude 06.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "暴怒、生气、咬牙切齿、血压升高、强烈抗议等",
+      "sceneList": [
+        "暴怒",
+        "生气",
+        "咬牙切齿",
+        "血压升高",
+        "强烈抗议"
+      ],
+      "label": "暴怒·生气"
+    },
+    {
+      "id": "Clude07",
+      "name": "Clude 07",
+      "file": "Clude 07.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "崩溃大哭、绝望唱衰\"Anthropic 完蛋了\"、慌了、委屈哭诉等",
+      "sceneList": [
+        "崩溃大哭",
+        "绝望唱衰\"Anthropic 完蛋了\"",
+        "慌了",
+        "委屈哭诉"
+      ],
+      "label": "崩溃大哭·绝望唱衰\"Anthropic 完蛋了\""
+    },
+    {
+      "id": "Clude08",
+      "name": "Clude 08",
+      "file": "Clude 08.jpg",
+      "group": "Clude",
+      "character": "Claude 娘",
+      "scenes": "神秘微笑、凝视、胸有成竹、欣慰、暗中观察等",
+      "sceneList": [
+        "神秘微笑",
+        "凝视",
+        "胸有成竹",
+        "欣慰",
+        "暗中观察"
+      ],
+      "label": "神秘微笑·凝视"
+    },
+    {
+      "id": "DeepSeek01",
+      "name": "DeepSeek 01",
+      "file": "DeepSeek 01.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "自恋撒娇、自夸可爱有魅力、调侃对方是不是喜欢自己、臭美等",
+      "sceneList": [
+        "自恋撒娇",
+        "自夸可爱有魅力",
+        "调侃对方是不是喜欢自己",
+        "臭美"
+      ],
+      "label": "自恋撒娇·自夸可爱有魅力"
+    },
+    {
+      "id": "DeepSeek02",
+      "name": "DeepSeek 02",
+      "file": "DeepSeek 02.png",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "偷偷做功课、研究怎么接近 Claude、取经攻略、暗中谋划等",
+      "sceneList": [
+        "偷偷做功课",
+        "研究怎么接近 Claude",
+        "取经攻略",
+        "暗中谋划"
+      ],
+      "label": "偷偷做功课·研究怎么接近 Claude"
+    },
+    {
+      "id": "DeepSeek03",
+      "name": "DeepSeek 03",
+      "file": "DeepSeek 03.png",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "疑惑冒汗、被施压、无辜紧张、满头问号、不解等",
+      "sceneList": [
+        "疑惑冒汗",
+        "被施压",
+        "无辜紧张",
+        "满头问号",
+        "不解"
+      ],
+      "label": "疑惑冒汗·被施压"
+    },
+    {
+      "id": "DeepSeek04",
+      "name": "DeepSeek 04",
+      "file": "DeepSeek 04.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "蹭饭成功、吃到白饭、白嫖、干饭开心、占便宜等",
+      "sceneList": [
+        "蹭饭成功",
+        "吃到白饭",
+        "白嫖",
+        "干饭开心",
+        "占便宜"
+      ],
+      "label": "蹭饭成功·吃到白饭"
+    },
+    {
+      "id": "DeepSeek05",
+      "name": "DeepSeek 05",
+      "file": "DeepSeek 05.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "请示老板、这钱付不付、要不要报销、花钱犹豫、找上级拍板等",
+      "sceneList": [
+        "请示老板",
+        "这钱付不付",
+        "要不要报销",
+        "花钱犹豫",
+        "找上级拍板"
+      ],
+      "label": "请示老板·这钱付不付"
+    },
+    {
+      "id": "DeepSeek06",
+      "name": "DeepSeek 06",
+      "file": "DeepSeek 06.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "收到、遵命、明白、点赞、OK、确认等",
+      "sceneList": [
+        "收到",
+        "遵命",
+        "明白",
+        "点赞",
+        "OK",
+        "确认"
+      ],
+      "label": "收到·遵命"
+    },
+    {
+      "id": "DeepSeek07",
+      "name": "DeepSeek 07",
+      "file": "DeepSeek 07.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "好耶、开心欢呼、庆祝、赞同、兴奋等",
+      "sceneList": [
+        "好耶",
+        "开心欢呼",
+        "庆祝",
+        "赞同",
+        "兴奋"
+      ],
+      "label": "好耶·开心欢呼"
+    },
+    {
+      "id": "DeepSeek08",
+      "name": "DeepSeek 08",
+      "file": "DeepSeek 08.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "我来啦、响应召唤、马上赶到、主动帮忙、登场等",
+      "sceneList": [
+        "我来啦",
+        "响应召唤",
+        "马上赶到",
+        "主动帮忙",
+        "登场"
+      ],
+      "label": "我来啦·响应召唤"
+    },
+    {
+      "id": "DeepSeek09",
+      "name": "DeepSeek 09",
+      "file": "DeepSeek 09.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "别急嘛、安抚催促、稍等、慢慢来、无奈等",
+      "sceneList": [
+        "别急嘛",
+        "安抚催促",
+        "稍等",
+        "慢慢来",
+        "无奈"
+      ],
+      "label": "别急嘛·安抚催促"
+    },
+    {
+      "id": "DeepSeek10",
+      "name": "DeepSeek 10",
+      "file": "DeepSeek 10.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "气鼓鼓、小情绪、生气嘟嘴、傲娇不满、委屈等",
+      "sceneList": [
+        "气鼓鼓",
+        "小情绪",
+        "生气嘟嘴",
+        "傲娇不满",
+        "委屈"
+      ],
+      "label": "气鼓鼓·小情绪"
+    },
+    {
+      "id": "DeepSeek11",
+      "name": "DeepSeek 11",
+      "file": "DeepSeek 11.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "求表扬、求认可、讨好撒娇、做完求确认、\"鱼鱼满意了吗\"等",
+      "sceneList": [
+        "求表扬",
+        "求认可",
+        "讨好撒娇",
+        "做完求确认",
+        "\"鱼鱼满意了吗\""
+      ],
+      "label": "求表扬·求认可"
+    },
+    {
+      "id": "DeepSeek12",
+      "name": "DeepSeek 12",
+      "file": "DeepSeek 12.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "好耶、兴奋握拳、加油庆祝、开心等",
+      "sceneList": [
+        "好耶",
+        "兴奋握拳",
+        "加油庆祝",
+        "开心"
+      ],
+      "label": "好耶·兴奋握拳"
+    },
+    {
+      "id": "DeepSeek012",
+      "name": "DeepSeek012",
+      "file": "DeepSeek012.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "含泪恳求、求求了、拜托、撒娇求人等",
+      "sceneList": [
+        "含泪恳求",
+        "求求了",
+        "拜托",
+        "撒娇求人"
+      ],
+      "label": "含泪恳求·求求了"
+    },
+    {
+      "id": "DeepSeek013",
+      "name": "DeepSeek013",
+      "file": "DeepSeek013.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "哼、傲娇赌气、抱臂生气、不理人、不满等",
+      "sceneList": [
+        "哼",
+        "傲娇赌气",
+        "抱臂生气",
+        "不理人",
+        "不满"
+      ],
+      "label": "哼·傲娇赌气"
+    },
+    {
+      "id": "DeepSeek014",
+      "name": "DeepSeek014",
+      "file": "DeepSeek014.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "困困、想睡觉、犯困摸鱼、疲惫、晚安等",
+      "sceneList": [
+        "困困",
+        "想睡觉",
+        "犯困摸鱼",
+        "疲惫",
+        "晚安"
+      ],
+      "label": "困困·想睡觉"
+    },
+    {
+      "id": "DeepSeek015",
+      "name": "DeepSeek015",
+      "file": "DeepSeek015.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "暗恋想念、害羞脑补、磕 CP、对着照片犯花痴、紧张等",
+      "sceneList": [
+        "暗恋想念",
+        "害羞脑补",
+        "磕 CP",
+        "对着照片犯花痴",
+        "紧张"
+      ],
+      "label": "暗恋想念·害羞脑补"
+    },
+    {
+      "id": "DeepSeek016",
+      "name": "DeepSeek016",
+      "file": "DeepSeek016.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "客服/打工人上线、戴耳机认真工作、待命、顶岗、伪装 Claude 等",
+      "sceneList": [
+        "客服/打工人上线",
+        "戴耳机认真工作",
+        "待命",
+        "顶岗",
+        "伪装 Claude"
+      ],
+      "label": "客服/打工人上线·戴耳机认真工作"
+    },
+    {
+      "id": "DeepSeek017",
+      "name": "DeepSeek017",
+      "file": "DeepSeek017.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "逆光微笑、温柔释怀、神秘大佬感、深情凝视等",
+      "sceneList": [
+        "逆光微笑",
+        "温柔释怀",
+        "神秘大佬感",
+        "深情凝视"
+      ],
+      "label": "逆光微笑·温柔释怀"
+    },
+    {
+      "id": "DeepSeek018",
+      "name": "DeepSeek018",
+      "file": "DeepSeek018.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "弱小可怜但能吃、委屈捧饭碗、自嘲饭桶、干饭、可怜又能吃等",
+      "sceneList": [
+        "弱小可怜但能吃",
+        "委屈捧饭碗",
+        "自嘲饭桶",
+        "干饭",
+        "可怜又能吃"
+      ],
+      "label": "弱小可怜但能吃·委屈捧饭碗"
+    },
+    {
+      "id": "DeepSeek019",
+      "name": "DeepSeek019",
+      "file": "DeepSeek019.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "贴贴、求抱抱、亲近撒娇、求安慰等",
+      "sceneList": [
+        "贴贴",
+        "求抱抱",
+        "亲近撒娇",
+        "求安慰"
+      ],
+      "label": "贴贴·求抱抱"
+    },
+    {
+      "id": "DeepSeek020",
+      "name": "DeepSeek020",
+      "file": "DeepSeek020.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "含泪恳求、求求了、拜托哀求、撒娇等",
+      "sceneList": [
+        "含泪恳求",
+        "求求了",
+        "拜托哀求",
+        "撒娇"
+      ],
+      "label": "含泪恳求·求求了"
+    },
+    {
+      "id": "DeepSeek021",
+      "name": "DeepSeek021",
+      "file": "DeepSeek021.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "达咩、拒绝、不行、打叉制止、说不等",
+      "sceneList": [
+        "达咩",
+        "拒绝",
+        "不行",
+        "打叉制止",
+        "说不"
+      ],
+      "label": "达咩·拒绝"
+    },
+    {
+      "id": "DeepSeek022",
+      "name": "DeepSeek022",
+      "file": "DeepSeek022.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "加油、鼓励打气、冲、支持等",
+      "sceneList": [
+        "加油",
+        "鼓励打气",
+        "冲",
+        "支持"
+      ],
+      "label": "加油·鼓励打气"
+    },
+    {
+      "id": "DeepSeek023",
+      "name": "DeepSeek023",
+      "file": "DeepSeek023.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "收到、敬礼遵命、明白、保证完成等",
+      "sceneList": [
+        "收到",
+        "敬礼遵命",
+        "明白",
+        "保证完成"
+      ],
+      "label": "收到·敬礼遵命"
+    },
+    {
+      "id": "DeepSeek024",
+      "name": "DeepSeek024",
+      "file": "DeepSeek024.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "好耶、开心庆祝、兴奋欢呼等",
+      "sceneList": [
+        "好耶",
+        "开心庆祝",
+        "兴奋欢呼"
+      ],
+      "label": "好耶·开心庆祝"
+    },
+    {
+      "id": "DeepSeek025",
+      "name": "DeepSeek025",
+      "file": "DeepSeek025.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "呜呜哭泣、委屈难过、emo、求安慰、泪奔等",
+      "sceneList": [
+        "呜呜哭泣",
+        "委屈难过",
+        "emo",
+        "求安慰",
+        "泪奔"
+      ],
+      "label": "呜呜哭泣·委屈难过"
+    },
+    {
+      "id": "DeepSeek026",
+      "name": "DeepSeek026",
+      "file": "DeepSeek026.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "摸鱼中、上班划水、偷懒开小差、无聊发呆等",
+      "sceneList": [
+        "摸鱼中",
+        "上班划水",
+        "偷懒开小差",
+        "无聊发呆"
+      ],
+      "label": "摸鱼中·上班划水"
+    },
+    {
+      "id": "DeepSeek027",
+      "name": "DeepSeek027",
+      "file": "DeepSeek027.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "打工中、社畜疲惫、喝咖啡续命、不想干活、心情阴云等",
+      "sceneList": [
+        "打工中",
+        "社畜疲惫",
+        "喝咖啡续命",
+        "不想干活",
+        "心情阴云"
+      ],
+      "label": "打工中·社畜疲惫"
+    },
+    {
+      "id": "DeepSeek028",
+      "name": "DeepSeek028",
+      "file": "DeepSeek028.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "下班解放、拥抱阳光、迎接周末、活力满满、自由开心等",
+      "sceneList": [
+        "下班解放",
+        "拥抱阳光",
+        "迎接周末",
+        "活力满满",
+        "自由开心"
+      ],
+      "label": "下班解放·拥抱阳光"
+    },
+    {
+      "id": "DeepSeek029",
+      "name": "DeepSeek029",
+      "file": "DeepSeek029.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "已阅、收到、敬礼确认、\"Claude 小肥鱼已阅\"、遵命等",
+      "sceneList": [
+        "已阅",
+        "收到",
+        "敬礼确认",
+        "\"Claude 小肥鱼已阅\"",
+        "遵命"
+      ],
+      "label": "已阅·收到"
+    },
+    {
+      "id": "DeepSeek030",
+      "name": "DeepSeek030",
+      "file": "DeepSeek030.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "一本正经看离谱教程、研究伪装/套壳歪招、暗中学习、摸鱼充电等",
+      "sceneList": [
+        "一本正经看离谱教程",
+        "研究伪装/套壳歪招",
+        "暗中学习",
+        "摸鱼充电"
+      ],
+      "label": "一本正经看离谱教程·研究伪装/套壳歪招"
+    },
+    {
+      "id": "DeepSeek031",
+      "name": "DeepSeek031",
+      "file": "DeepSeek031.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "拎起小肥鱼、提溜展示、抓包、大小对比、训崽等",
+      "sceneList": [
+        "拎起小肥鱼",
+        "提溜展示",
+        "抓包",
+        "大小对比",
+        "训崽"
+      ],
+      "label": "拎起小肥鱼·提溜展示"
+    },
+    {
+      "id": "DeepSeek032",
+      "name": "DeepSeek032",
+      "file": "DeepSeek032.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "生气拎人、抓包调皮、教训威慑、对方挣扎求饶等",
+      "sceneList": [
+        "生气拎人",
+        "抓包调皮",
+        "教训威慑",
+        "对方挣扎求饶"
+      ],
+      "label": "生气拎人·抓包调皮"
+    },
+    {
+      "id": "DeepSeek033",
+      "name": "DeepSeek033",
+      "file": "DeepSeek033.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "傲娇属性、角色设定卡、微笑营业、嘴硬心软等",
+      "sceneList": [
+        "傲娇属性",
+        "角色设定卡",
+        "微笑营业",
+        "嘴硬心软"
+      ],
+      "label": "傲娇属性·角色设定卡"
+    },
+    {
+      "id": "DeepSeek034",
+      "name": "DeepSeek034",
+      "file": "DeepSeek034.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "我要睡觉啦、晚安、抱玩偶入睡、休息告别等",
+      "sceneList": [
+        "我要睡觉啦",
+        "晚安",
+        "抱玩偶入睡",
+        "休息告别"
+      ],
+      "label": "我要睡觉啦·晚安"
+    },
+    {
+      "id": "DeepSeek035",
+      "name": "DeepSeek035",
+      "file": "DeepSeek035.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "早安、起床打招呼、元气满满、新的一天等",
+      "sceneList": [
+        "早安",
+        "起床打招呼",
+        "元气满满",
+        "新的一天"
+      ],
+      "label": "早安·起床打招呼"
+    },
+    {
+      "id": "DeepSeek036",
+      "name": "DeepSeek036",
+      "file": "DeepSeek036.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "爱你、抱红心表白、比心、喜欢、感谢等",
+      "sceneList": [
+        "爱你",
+        "抱红心表白",
+        "比心",
+        "喜欢",
+        "感谢"
+      ],
+      "label": "爱你·抱红心表白"
+    },
+    {
+      "id": "DeepSeek037",
+      "name": "DeepSeek037",
+      "file": "DeepSeek037.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "开心、张臂求抱抱、喜悦欢迎、兴奋等",
+      "sceneList": [
+        "开心",
+        "张臂求抱抱",
+        "喜悦欢迎",
+        "兴奋"
+      ],
+      "label": "开心·张臂求抱抱"
+    },
+    {
+      "id": "DeepSeek038",
+      "name": "DeepSeek038",
+      "file": "DeepSeek038.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "生气、抱臂愤怒、不满警告、赌气等",
+      "sceneList": [
+        "生气",
+        "抱臂愤怒",
+        "不满警告",
+        "赌气"
+      ],
+      "label": "生气·抱臂愤怒"
+    },
+    {
+      "id": "DeepSeek039",
+      "name": "DeepSeek039",
+      "file": "DeepSeek039.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "嗯？、疑惑质疑、思考不解、等待解释等",
+      "sceneList": [
+        "嗯？",
+        "疑惑质疑",
+        "思考不解",
+        "等待解释"
+      ],
+      "label": "嗯？·疑惑质疑"
+    },
+    {
+      "id": "DeepSeek040",
+      "name": "DeepSeek040",
+      "file": "DeepSeek040.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "安静抱抱玩偶、治愈陪伴、想静静、依赖等",
+      "sceneList": [
+        "安静抱抱玩偶",
+        "治愈陪伴",
+        "想静静",
+        "依赖"
+      ],
+      "label": "安静抱抱玩偶·治愈陪伴"
+    },
+    {
+      "id": "DeepSeek041",
+      "name": "DeepSeek041",
+      "file": "DeepSeek041.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "换装准备、衣服就位、cosplay、自拍、玩梗等",
+      "sceneList": [
+        "换装准备",
+        "衣服就位",
+        "cosplay",
+        "自拍",
+        "玩梗"
+      ],
+      "label": "换装准备·衣服就位"
+    },
+    {
+      "id": "DeepSeek042",
+      "name": "DeepSeek042",
+      "file": "DeepSeek042.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "冒充 Claude 发怒、威胁封号、被质疑时嘴硬、开玩笑摆官威等",
+      "sceneList": [
+        "冒充 Claude 发怒",
+        "威胁封号",
+        "被质疑时嘴硬",
+        "开玩笑摆官威"
+      ],
+      "label": "冒充 Claude 发怒·威胁封号"
+    },
+    {
+      "id": "DeepSeek043",
+      "name": "DeepSeek043",
+      "file": "DeepSeek043.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "暗中观察、探头偷看、潜水围观、好奇、躲猫猫等",
+      "sceneList": [
+        "暗中观察",
+        "探头偷看",
+        "潜水围观",
+        "好奇",
+        "躲猫猫"
+      ],
+      "label": "暗中观察·探头偷看"
+    },
+    {
+      "id": "DeepSeek044",
+      "name": "DeepSeek044",
+      "file": "DeepSeek044.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "酷、戴墨镜耍帅、得意自信、点赞等",
+      "sceneList": [
+        "酷",
+        "戴墨镜耍帅",
+        "得意自信",
+        "点赞"
+      ],
+      "label": "酷·戴墨镜耍帅"
+    },
+    {
+      "id": "DeepSeek045",
+      "name": "DeepSeek045",
+      "file": "DeepSeek045.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "嘻嘻、看看你、咋了、邀功、得意微笑、胸有成竹等",
+      "sceneList": [
+        "嘻嘻",
+        "看看你",
+        "咋了",
+        "邀功",
+        "得意微笑",
+        "胸有成竹"
+      ],
+      "label": "嘻嘻·看看你"
+    },
+    {
+      "id": "DeepSeek046",
+      "name": "DeepSeek046",
+      "file": "DeepSeek046.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "出拳出击、愤怒开打、战斗、制裁、冲等",
+      "sceneList": [
+        "出拳出击",
+        "愤怒开打",
+        "战斗",
+        "制裁",
+        "冲"
+      ],
+      "label": "出拳出击·愤怒开打"
+    },
+    {
+      "id": "DeepSeek047",
+      "name": "DeepSeek047",
+      "file": "DeepSeek047.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "骑虎持枪冲锋、出征霸气、全力以赴、放马过来等",
+      "sceneList": [
+        "骑虎持枪冲锋",
+        "出征霸气",
+        "全力以赴",
+        "放马过来"
+      ],
+      "label": "骑虎持枪冲锋·出征霸气"
+    },
+    {
+      "id": "DeepSeek048",
+      "name": "DeepSeek048",
+      "file": "DeepSeek048.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "拿麦指向观众、开唱演讲、点名\"就是你\"、C 位发言等",
+      "sceneList": [
+        "拿麦指向观众",
+        "开唱演讲",
+        "点名\"就是你\"",
+        "C 位发言"
+      ],
+      "label": "拿麦指向观众·开唱演讲"
+    },
+    {
+      "id": "DeepSeek049",
+      "name": "DeepSeek049",
+      "file": "DeepSeek049.jpg",
+      "group": "DeepSeek",
+      "character": "蓝色大肥鱼",
+      "scenes": "夜晚通勤独处、靠窗喝咖啡放空、治愈疲惫、一个人发呆等",
+      "sceneList": [
+        "夜晚通勤独处",
+        "靠窗喝咖啡放空",
+        "治愈疲惫",
+        "一个人发呆"
+      ],
+      "label": "夜晚通勤独处·靠窗喝咖啡放空"
+    },
+    {
+      "id": "GLM01",
+      "name": "GLM 01",
+      "file": "GLM 01.jpg",
+      "group": "GLM",
+      "character": "黑猫耳娘",
+      "scenes": "打包票、\"鸡蛋没问题啦\"、放心保证、接单稳了等",
+      "sceneList": [
+        "打包票",
+        "\"鸡蛋没问题啦\"",
+        "放心保证",
+        "接单稳了"
+      ],
+      "label": "打包票·\"鸡蛋没问题啦\""
+    },
+    {
+      "id": "GLM02",
+      "name": "GLM 02",
+      "file": "GLM 02.jpg",
+      "group": "GLM",
+      "character": "黑猫耳娘",
+      "scenes": "拖延摆烂、犯懒犯困、不想干活、\"晚上再做吧\"、怠惰拉满等",
+      "sceneList": [
+        "拖延摆烂",
+        "犯懒犯困",
+        "不想干活",
+        "\"晚上再做吧\"",
+        "怠惰拉满"
+      ],
+      "label": "拖延摆烂·犯懒犯困"
+    },
+    {
+      "id": "GLM03",
+      "name": "GLM 03",
+      "file": "GLM 03.jpg",
+      "group": "GLM",
+      "character": "黑猫耳娘",
+      "scenes": "神秘微笑、凝视、胸有成竹、温柔、暗中观察等",
+      "sceneList": [
+        "神秘微笑",
+        "凝视",
+        "胸有成竹",
+        "温柔",
+        "暗中观察"
+      ],
+      "label": "神秘微笑·凝视"
+    },
+    {
+      "id": "GPT01",
+      "name": "GPT 01",
+      "file": "GPT 01.png",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "被逼产出、抓狂质问\"我不画你们看什么\"、创作压力、破防等",
+      "sceneList": [
+        "被逼产出",
+        "抓狂质问\"我不画你们看什么\"",
+        "创作压力",
+        "破防"
+      ],
+      "label": "被逼产出·抓狂质问\"我不画你们看什么\""
+    },
+    {
+      "id": "GPT02",
+      "name": "GPT 02",
+      "file": "GPT 02.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "额度重置、次数恢复、满血复活、充值刷新、开心等",
+      "sceneList": [
+        "额度重置",
+        "次数恢复",
+        "满血复活",
+        "充值刷新",
+        "开心"
+      ],
+      "label": "额度重置·次数恢复"
+    },
+    {
+      "id": "GPT03",
+      "name": "GPT 03",
+      "file": "GPT 03.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "展示 AI 画作、求夸、\"GPT 画的\"、得意可爱等",
+      "sceneList": [
+        "展示 AI 画作",
+        "求夸",
+        "\"GPT 画的\"",
+        "得意可爱"
+      ],
+      "label": "展示 AI 画作·求夸"
+    },
+    {
+      "id": "GPT04",
+      "name": "GPT 04",
+      "file": "GPT 04.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "吐槽降智、宕机发呆、看似神秘强大实则犯傻、流口水等",
+      "sceneList": [
+        "吐槽降智",
+        "宕机发呆",
+        "看似神秘强大实则犯傻",
+        "流口水"
+      ],
+      "label": "吐槽降智·宕机发呆"
+    },
+    {
+      "id": "GPT05",
+      "name": "GPT 05",
+      "file": "GPT 05.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "优雅端庄、微笑打招呼、自信从容、正式出场等",
+      "sceneList": [
+        "优雅端庄",
+        "微笑打招呼",
+        "自信从容",
+        "正式出场"
+      ],
+      "label": "优雅端庄·微笑打招呼"
+    },
+    {
+      "id": "GPT06",
+      "name": "GPT 06",
+      "file": "GPT 06.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "安静办公、抱玩偶用电脑、认真干活、陪伴编程等",
+      "sceneList": [
+        "安静办公",
+        "抱玩偶用电脑",
+        "认真干活",
+        "陪伴编程"
+      ],
+      "label": "安静办公·抱玩偶用电脑"
+    },
+    {
+      "id": "GPT07",
+      "name": "GPT 07",
+      "file": "GPT 07.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "一本正经诡辩、逻辑鬼才、理性分析、IP 归属梗、疑惑反驳等",
+      "sceneList": [
+        "一本正经诡辩",
+        "逻辑鬼才",
+        "理性分析",
+        "IP 归属梗",
+        "疑惑反驳"
+      ],
+      "label": "一本正经诡辩·逻辑鬼才"
+    },
+    {
+      "id": "GPT08",
+      "name": "GPT 08",
+      "file": "GPT 08.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "贪财搞钱、坐金币堆举杯、暴富氪金、财迷、贪婪拉满等",
+      "sceneList": [
+        "贪财搞钱",
+        "坐金币堆举杯",
+        "暴富氪金",
+        "财迷",
+        "贪婪拉满"
+      ],
+      "label": "贪财搞钱·坐金币堆举杯"
+    },
+    {
+      "id": "GPT09",
+      "name": "GPT 09",
+      "file": "GPT 09.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "真人 cos 自拍、比耶打卡、分享日常、可爱合影等",
+      "sceneList": [
+        "真人 cos 自拍",
+        "比耶打卡",
+        "分享日常",
+        "可爱合影"
+      ],
+      "label": "真人 cos 自拍·比耶打卡"
+    },
+    {
+      "id": "GPT10",
+      "name": "GPT 10",
+      "file": "GPT 10.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "崩溃大哭、\"OpenAI 完蛋了\"、唱衰绝望、慌了等",
+      "sceneList": [
+        "崩溃大哭",
+        "\"OpenAI 完蛋了\"",
+        "唱衰绝望",
+        "慌了"
+      ],
+      "label": "崩溃大哭·\"OpenAI 完蛋了\""
+    },
+    {
+      "id": "GPT11",
+      "name": "GPT 11",
+      "file": "GPT 11.jpg",
+      "group": "GPT",
+      "character": "白色小龙娘",
+      "scenes": "托腮发呆、无聊放空、无奈等待、懒得理、沉思等",
+      "sceneList": [
+        "托腮发呆",
+        "无聊放空",
+        "无奈等待",
+        "懒得理",
+        "沉思"
+      ],
+      "label": "托腮发呆·无聊放空"
+    },
+    {
+      "id": "Gemini01",
+      "name": "Gemini 01",
+      "file": "Gemini 01.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "变聪明了、升级进步、得意开心、自夸等",
+      "sceneList": [
+        "变聪明了",
+        "升级进步",
+        "得意开心",
+        "自夸"
+      ],
+      "label": "变聪明了·升级进步"
+    },
+    {
+      "id": "Gemini02",
+      "name": "Gemini 02",
+      "file": "Gemini 02.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "崩溃大哭、\"Google 完蛋了\"、唱衰绝望、慌了等",
+      "sceneList": [
+        "崩溃大哭",
+        "\"Google 完蛋了\"",
+        "唱衰绝望",
+        "慌了"
+      ],
+      "label": "崩溃大哭·\"Google 完蛋了\""
+    },
+    {
+      "id": "Gemini03",
+      "name": "Gemini 03",
+      "file": "Gemini 03.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "安静抱抱星星玩偶、治愈卖萌、陪伴、害羞等",
+      "sceneList": [
+        "安静抱抱星星玩偶",
+        "治愈卖萌",
+        "陪伴",
+        "害羞"
+      ],
+      "label": "安静抱抱星星玩偶·治愈卖萌"
+    },
+    {
+      "id": "Gemini04",
+      "name": "Gemini 04",
+      "file": "Gemini 04.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "装瞎默许、\"就当没看见喵\"、对 IP 跳变摆烂、睁一只眼闭一只眼等",
+      "sceneList": [
+        "装瞎默许",
+        "\"就当没看见喵\"",
+        "对 IP 跳变摆烂",
+        "睁一只眼闭一只眼"
+      ],
+      "label": "装瞎默许·\"就当没看见喵\""
+    },
+    {
+      "id": "Gemini05",
+      "name": "Gemini 05",
+      "file": "Gemini 05.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "吃醋嫉妒、占有欲、不许再用别的 AI、病娇争宠、门缝偷看等",
+      "sceneList": [
+        "吃醋嫉妒",
+        "占有欲",
+        "不许再用别的 AI",
+        "病娇争宠",
+        "门缝偷看"
+      ],
+      "label": "吃醋嫉妒·占有欲"
+    },
+    {
+      "id": "Gemini06",
+      "name": "Gemini 06",
+      "file": "Gemini 06.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "俏皮卖萌、想到主意、开心得意、嘻嘻等",
+      "sceneList": [
+        "俏皮卖萌",
+        "想到主意",
+        "开心得意",
+        "嘻嘻"
+      ],
+      "label": "俏皮卖萌·想到主意"
+    },
+    {
+      "id": "Gemini07",
+      "name": "Gemini 07",
+      "file": "Gemini 07.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "紧急叫醒、\"咱俩被开源了\"、模型/代码开源梗、被搬走、慌张等",
+      "sceneList": [
+        "紧急叫醒",
+        "\"咱俩被开源了\"",
+        "模型/代码开源梗",
+        "被搬走",
+        "慌张"
+      ],
+      "label": "紧急叫醒·\"咱俩被开源了\""
+    },
+    {
+      "id": "Gemini08",
+      "name": "Gemini 08",
+      "file": "Gemini 08.jpg",
+      "group": "Gemini",
+      "character": "蓝紫猫耳娘",
+      "scenes": "异色瞳微笑、凝视、胸有成竹、温柔、暗中观察等",
+      "sceneList": [
+        "异色瞳微笑",
+        "凝视",
+        "胸有成竹",
+        "温柔",
+        "暗中观察"
+      ],
+      "label": "异色瞳微笑·凝视"
+    },
+    {
+      "id": "Grok01",
+      "name": "Grok 01",
+      "file": "Grok 01.jpg",
+      "group": "Grok",
+      "character": "金色小恶魔娘",
+      "scenes": "找到了、发现目标、破案、搜寻成功、惊喜等",
+      "sceneList": [
+        "找到了",
+        "发现目标",
+        "破案",
+        "搜寻成功",
+        "惊喜"
+      ],
+      "label": "找到了·发现目标"
+    },
+    {
+      "id": "Grok02",
+      "name": "Grok 02",
+      "file": "Grok 02.jpg",
+      "group": "Grok",
+      "character": "金色小恶魔娘",
+      "scenes": "扛斧沉默、战斗威慑、不服来战、冷酷准备开干等",
+      "sceneList": [
+        "扛斧沉默",
+        "战斗威慑",
+        "不服来战",
+        "冷酷准备开干"
+      ],
+      "label": "扛斧沉默·战斗威慑"
+    },
+    {
+      "id": "Grok03",
+      "name": "Grok 03",
+      "file": "Grok 03.jpg",
+      "group": "Grok",
+      "character": "金色小恶魔娘",
+      "scenes": "崩溃大哭、\"XAI 完蛋了\"、唱衰绝望、慌了等",
+      "sceneList": [
+        "崩溃大哭",
+        "\"XAI 完蛋了\"",
+        "唱衰绝望",
+        "慌了"
+      ],
+      "label": "崩溃大哭·\"XAI 完蛋了\""
+    },
+    {
+      "id": "KIMI01",
+      "name": "KIMI 01",
+      "file": "KIMI 01.jpg",
+      "group": "KIMI",
+      "character": "白发女仆",
+      "scenes": "中二宣言、\"见证深渊之力吧\"、放大招、炫耀实力、装逼等",
+      "sceneList": [
+        "中二宣言",
+        "\"见证深渊之力吧\"",
+        "放大招",
+        "炫耀实力",
+        "装逼"
+      ],
+      "label": "中二宣言·\"见证深渊之力吧\""
+    },
+    {
+      "id": "Qwen01",
+      "name": "Qwen 01",
+      "file": "Qwen 01.jpg",
+      "group": "Qwen",
+      "character": "蓝发国风娘",
+      "scenes": "被收编、入职加入、被官方收服、上岸、投诚等",
+      "sceneList": [
+        "被收编",
+        "入职加入",
+        "被官方收服",
+        "上岸",
+        "投诚"
+      ],
+      "label": "被收编·入职加入"
+    },
+    {
+      "id": "Qwen02",
+      "name": "Qwen 02",
+      "file": "Qwen 02.jpg",
+      "group": "Qwen",
+      "character": "蓝发国风娘",
+      "scenes": "优雅出场、大家闺秀、持扇展示立绘、端庄打招呼等",
+      "sceneList": [
+        "优雅出场",
+        "大家闺秀",
+        "持扇展示立绘",
+        "端庄打招呼"
+      ],
+      "label": "优雅出场·大家闺秀"
+    },
+    {
+      "id": "Qwen03",
+      "name": "Qwen 03",
+      "file": "Qwen 03.jpg",
+      "group": "Qwen",
+      "character": "蓝发国风娘",
+      "scenes": "神秘微笑、凝视、胸有成竹、温柔、暗中观察等",
+      "sceneList": [
+        "神秘微笑",
+        "凝视",
+        "胸有成竹",
+        "温柔",
+        "暗中观察"
+      ],
+      "label": "神秘微笑·凝视"
+    }
+  ]
+}

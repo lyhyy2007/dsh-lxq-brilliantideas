@@ -1,9 +1,9 @@
 # dsh-lxq-brilliantideas 组合包补丁。
 #
-# 五个功能各自是一个独立的宿主条目，分别对应 packages/ 下的五个子包：
-# 带图提问、废话打断、插件关停、思考语言、大肥鱼的小说库，均为可直接导入的宿主插件入口。
+# 六个功能各自是一个独立的宿主条目，分别对应 packages/ 下的六个子包：
+# 带图提问、废话打断、插件关停、思考语言、大肥鱼的小说库、AI娘表情包，均为可直接导入的宿主插件入口。
 # 插件管理器为每一行生成独立的开关：在「插件」页面关闭其中任意一行，
-# 只会停用该行指向的功能，其余四个照常工作。
+# 只会停用该行指向的功能，其余五个照常工作。
 #
 # 关闭某一个功能时只切换对应行的 enabled 状态，不要删除本文件里的行。
 - insert:
@@ -17,3 +17,5 @@
       name: dsh-lxq-thinkinglanguage
     - id: dsh-lxq-novelpull
       name: dsh-lxq-novelpull
+    - id: dsh-lxq-aigirlemoji
+      name: dsh-lxq-aigirlemoji
